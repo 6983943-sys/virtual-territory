@@ -477,7 +477,7 @@ const TASKS = [
 let currentTask = -1;
 let votingOpen = false;
 let myVote = null;
-let teacherAuthenticated = localStorage.getItem('teacher_auth') === 'true';
+let teacherAuthenticated = false;
 let userId = localStorage.getItem('voting_user_id');
 if (!userId) { userId = 'user_' + Math.random().toString(36).substr(2, 9); localStorage.setItem('voting_user_id', userId); }
 let useFirebase = false, db = null, sessionRef = null, votesRef = null, presenceRef = null;
@@ -542,7 +542,6 @@ if (useFirebase) {
 teacherBtn.addEventListener('click', () => {
   const password = prompt('🔐 Пароль куратора:');
   if (password === TEACHER_PASSWORD) {
-    localStorage.setItem('teacher_auth', 'true');
     teacherAuthenticated = true;
     startScreen.classList.remove('show');
     showToast('✅ Добро пожаловать, куратор!');
@@ -550,46 +549,62 @@ teacherBtn.addEventListener('click', () => {
     showToast('❌ Неверный пароль!');
   }
 });
-// ===== КНОПКИ УПРАВЛЕНИЯ =====
+// ===== КНОПКА НАЧАТЬ — ОТКРЫВАЕТ МОДАЛКУ СРАЗУ =====
 btnStart.addEventListener('click', () => {
   if (!teacherAuthenticated) { showToast('⚠️ Сначала войдите как куратор'); return; }
+  currentTask = 0;
+  votingOpen = true;
+  myVote = null;
+  // СРАЗУ открываем модалку
+  showTask(0);
+  updateButtons();
+  // Синхронизируем со студентами через Firebase
   if (useFirebase) {
     sessionRef.set({ currentTask: 0, votingOpen: true, started: true });
-  } else {
-    currentTask = 0; votingOpen = true;
-    showTask(0); updateButtons();
   }
   showToast('🚀 Голосование начато!');
 });
+// ===== КНОПКА ДАЛЕЕ =====
 btnNext.addEventListener('click', () => {
   if (!teacherAuthenticated) return;
   if (currentTask < TASKS.length - 1) {
-    if (useFirebase) sessionRef.update({ currentTask: currentTask + 1, votingOpen: true });
-    else { currentTask++; votingOpen = true; myVote = null; showTask(currentTask); updateButtons(); }
+    currentTask++;
+    votingOpen = true;
+    myVote = null;
+    showTask(currentTask);
+    updateButtons();
+    if (useFirebase) sessionRef.update({ currentTask: currentTask, votingOpen: true });
   } else {
+    currentTask = TASKS.length;
+    votingOpen = false;
+    showFinal();
     if (useFirebase) sessionRef.update({ currentTask: TASKS.length, votingOpen: false });
-    else { currentTask = TASKS.length; votingOpen = false; showFinal(); }
   }
 });
+// ===== КНОПКА ЗАВЕРШИТЬ =====
 btnFinish.addEventListener('click', () => {
   if (!teacherAuthenticated) return;
+  currentTask = TASKS.length;
+  votingOpen = false;
+  showFinal();
   if (useFirebase) sessionRef.update({ currentTask: TASKS.length, votingOpen: false });
-  else { currentTask = TASKS.length; votingOpen = false; showFinal(); }
 });
+// ===== КНОПКА СБРОС =====
 btnReset.addEventListener('click', () => {
   if (!teacherAuthenticated) { showToast('⚠️ Сначала войдите как куратор'); return; }
   const pw = prompt('🔐 Пароль куратора:');
   if (pw !== TEACHER_PASSWORD) { if (pw !== null) showToast('❌ Неверный пароль!'); return; }
   if (!confirm('Сбросить голосование? Все увидят экран ожидания.')) return;
+  currentTask = -1;
+  votingOpen = false;
+  myVote = null;
+  modalOverlay.classList.remove('show');
+  document.getElementById('finalScreen').classList.remove('show');
+  startScreen.classList.add('show');
+  updateButtons();
   if (useFirebase) {
     sessionRef.set({ started: false, currentTask: -1, votingOpen: false })
       .then(() => showToast('✅ Сессия сброшена'));
-  } else {
-    currentTask = -1; votingOpen = false; myVote = null;
-    modalOverlay.classList.remove('show');
-    document.getElementById('finalScreen').classList.remove('show');
-    startScreen.classList.add('show');
-    updateButtons();
   }
 });
 function updateButtons() {
@@ -601,47 +616,7 @@ function updateButtons() {
     btnStart.disabled = true; btnNext.disabled = true; btnFinish.disabled = true; btnReset.disabled = false;
   }
 }
-// ===== ПОДПИСКА НА СЕССИЮ (Firebase) =====
-if (useFirebase) {
-  sessionRef.on('value', (snapshot) => {
-    const data = snapshot.val();
-    // Если куратор не вошёл — показываем стартовый экран, модалку НЕ открываем
-    if (!teacherAuthenticated) {
-      startScreen.classList.add('show');
-      return;
-    }
-    if (!data || !data.started) {
-      startScreen.classList.add('show');
-      document.getElementById('boardStatus').textContent = 'Ожидание запуска';
-      document.querySelector('.board-center h2').innerHTML = 'Голосование <span class="italic">готово</span>';
-      return;
-    }
-    const newTask = data.currentTask ?? -1;
-    const newOpen = data.votingOpen ?? true;
-    if (newTask !== currentTask || newOpen !== votingOpen) {
-      currentTask = newTask;
-      votingOpen = newOpen;
-      myVote = null;
-      startScreen.classList.remove('show');
-      if (currentTask >= 0 && currentTask < TASKS.length) {
-        showTask(currentTask);
-      } else if (currentTask >= TASKS.length) {
-        modalOverlay.classList.remove('show');
-        showFinal();
-      }
-      updateButtons();
-    }
-  });
-  votesRef.on('value', (snapshot) => {
-    const allVotes = snapshot.val() || {};
-    const taskVotes = allVotes['task_' + currentTask] || {};
-    updateVoteCounts(taskVotes);
-    document.getElementById('votesCount').textContent = Object.keys(taskVotes).length;
-  });
-} else {
-  // Без Firebase — показываем стартовый экран
-  startScreen.classList.add('show');
-}
+// ===== ПОКАЗ ЗАДАНИЯ =====
 function showTask(taskIdx) {
   const task = TASKS[taskIdx];
   if (!task) return;
