@@ -478,6 +478,7 @@ let currentTask = -1;
 let votingOpen = false;
 let myVote = null;
 let teacherAuthenticated = false;
+let sessionListenerActive = false;
 let userId = localStorage.getItem('voting_user_id');
 if (!userId) { userId = 'user_' + Math.random().toString(36).substr(2, 9); localStorage.setItem('voting_user_id', userId); }
 let useFirebase = false, db = null, sessionRef = null, votesRef = null, presenceRef = null;
@@ -545,20 +546,53 @@ teacherBtn.addEventListener('click', () => {
     teacherAuthenticated = true;
     startScreen.classList.remove('show');
     showToast('✅ Добро пожаловать, куратор!');
+    // Активируем подписку на Firebase только после входа
+    activateSessionListener();
   } else if (password !== null) {
     showToast('❌ Неверный пароль!');
   }
 });
-// ===== КНОПКА НАЧАТЬ — ОТКРЫВАЕТ МОДАЛКУ СРАЗУ =====
+// ===== ПОДПИСКА НА СЕССИЮ (активируется только после входа куратора) =====
+function activateSessionListener() {
+  if (sessionListenerActive || !useFirebase) return;
+  sessionListenerActive = true;
+  sessionRef.on('value', (snapshot) => {
+    const data = snapshot.val();
+    if (!data || !data.started) {
+      document.getElementById('boardStatus').textContent = 'Ожидание запуска';
+      document.querySelector('.board-center h2').innerHTML = 'Голосование <span class="italic">готово</span>';
+      return;
+    }
+    const newTask = data.currentTask ?? -1;
+    const newOpen = data.votingOpen ?? true;
+    if (newTask !== currentTask || newOpen !== votingOpen) {
+      currentTask = newTask;
+      votingOpen = newOpen;
+      myVote = null;
+      if (currentTask >= 0 && currentTask < TASKS.length) {
+        showTask(currentTask);
+      } else if (currentTask >= TASKS.length) {
+        modalOverlay.classList.remove('show');
+        showFinal();
+      }
+      updateButtons();
+    }
+  });
+  votesRef.on('value', (snapshot) => {
+    const allVotes = snapshot.val() || {};
+    const taskVotes = allVotes['task_' + currentTask] || {};
+    updateVoteCounts(taskVotes);
+    document.getElementById('votesCount').textContent = Object.keys(taskVotes).length;
+  });
+}
+// ===== КНОПКА НАЧАТЬ =====
 btnStart.addEventListener('click', () => {
   if (!teacherAuthenticated) { showToast('⚠️ Сначала войдите как куратор'); return; }
   currentTask = 0;
   votingOpen = true;
   myVote = null;
-  // СРАЗУ открываем модалку
   showTask(0);
   updateButtons();
-  // Синхронизируем со студентами через Firebase
   if (useFirebase) {
     sessionRef.set({ currentTask: 0, votingOpen: true, started: true });
   }
@@ -704,6 +738,8 @@ document.getElementById('modalClose').addEventListener('click', () => {
 });
 document.getElementById('taskTotal').textContent = TASKS.length;
 updateButtons();
+// Показываем стартовый экран при загрузке
+startScreen.classList.add('show');
 </script>
 </body>
 </html>
