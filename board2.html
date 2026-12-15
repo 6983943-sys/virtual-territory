@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Территория виртуальная — кураторский час</title>
+<!-- Firebase (онлайн-синхронизация между устройствами) -->
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 <style>
   :root{--bg:#1a1625;--card:#241d33;--card2:#2c2440;--accent:#b388ff;--accent2:#7c4dff;--text:#efeaff;--muted:#9a8fb8;--green:#66e0a3;--red:#ff7b93;--yellow:#ffd166}
   *{box-sizing:border-box;margin:0;padding:0}
@@ -494,16 +497,69 @@ function fallbackQRCodes(url,box){
   box.appendChild(img);
 }
 
-/* ============ СИНХРОНИЗАЦИЯ МЕЖДУ ВКЛАДКАМИ ============ */
-window.addEventListener("storage",e=>{
-  if(e.key!=="tvBoardState")return;
-  const s=JSON.parse(e.newValue||"{}");
-  votes=s.votes||{};teams=s.teams||[];
-  refreshAll();renderTeams();
-  if(modal.classList.contains("show")&&s.currentTaskId!==currentTaskId){
-    if(s.currentTaskId)openTask(s.currentTaskId);else closeTask();
-  }
+/* ============ FIREBASE (реальная синхронизация между устройствами) ============ */
+const firebaseConfig = {
+  apiKey: "AIzaSyCVMXAEtNYDdvVGV7lqbOFbuMbnCPldt0I",
+  authDomain: "umniki-board.firebaseapp.com",
+  databaseURL: "https://umniki-board-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "umniki-board",
+  storageBucket: "umniki-board.appspot.com",
+  messagingSenderId: "556623218899",
+  appId: "1:556623218899:web:0eb79c1db8375cdde5c944"
+};
+let db=null, online=false;
+try{
+  firebase.initializeApp(firebaseConfig);
+  db=firebase.database();
+  online=true;
+}catch(e){console.warn("Firebase недоступен, работаем через localStorage",e)}
+
+// ---- состояние игры в базе: session {cur, q, startedAt} ; votes {taskId:{key:count}} ; teams {name:{members}} ----
+const sR=db?db.ref("session"):null;
+const vR=db?db.ref("votes"):null;
+const tR=db?db.ref("teams"):null;
+
+function pushSession(){if(db)sR.set({cur:currentTaskId,q:currentTaskId?(flatTasks.find(t=>t.id===currentTaskId)||{}).q:null,startedAt:Date.now()})}
+function pushVotes(){if(db)vR.set(votes)}
+function pushTeams(){if(db){const o={};teams.forEach(t=>o[t.name]={members:t.members});tR.set(o)}}
+
+// Кураторская кнопка "Начать игру"
+document.getElementById("startGame").addEventListener("click",()=>{
+  if(!curatorMode)return;
+  openTask(flatTasks[0].id);
+  pushSession();
 });
+// Кнопка "Стоп"
+document.getElementById("stopGame").addEventListener("click",()=>{
+  if(!curatorMode)return;
+  closeTask();pushSession();
+});
+// Переход к следующему заданию
+const _goNext=goNext;
+goNext=function(){_goNext();pushSession()};
+// Открытие задания по клику
+const _openTask=openTask;
+openTask=function(id){_openTask(id);pushSession()};
+// Голоса
+const _addVote=addVote;
+addVote=function(id,k){_addVote(id,k);pushVotes()};
+// Сброс голосов
+const _resetClick=resetBtn.onclick;
+resetBtn.addEventListener("click",()=>{if(db)vR.set({})});
+
+// Подписка куратора на изменения (для синхронизации в реальном времени)
+if(db){
+  sR.on("value",snap=>{
+    const d=snap.val()||{};
+    if(d.cur!==currentTaskId){
+      if(d.cur)openTask(d.cur);else closeTask();
+    }
+  });
+  vR.on("value",snap=>{votes=snap.val()||{};refreshAll()});
+  tR.on("value",snap=>{
+    const d=snap.val()||{};teams=Object.keys(d).map(n=>({name:n,members:(d[n].members||[])}));renderTeams();
+  });
+}
 
 /* ============ СТАРТ ============ */
 load();
