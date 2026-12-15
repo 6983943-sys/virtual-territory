@@ -428,13 +428,16 @@ function playerPage(){
 
 function startVoting(){
   const area=document.getElementById("phoneArea");
-  setInterval(()=>{
+  function check(){
     const s=JSON.parse(localStorage.getItem("tvBoardState")||"{}");
     const t=flatTasks.find(x=>x.id===s.currentTaskId);
-    if(!t){area.innerHTML='<p class="hint-text">Сейчас нет активного задания…</p>';return}
+    if(!t){area.innerHTML='<p class="hint-text">Сейчас нет активного задания…</p>';delete area.dataset.task;return}
     if(area.dataset.task!==t.id){area.dataset.task=t.id;renderPhoneTask(area,t)}
     else updatePhoneTally(area,t);
-  },1500);
+  }
+  check();
+  setInterval(check,1500);
+  window.addEventListener("storage",e=>{if(e.key==="tvBoardState")check()});
 }
 function renderPhoneTask(area,t){
   let h=`<h3 style="color:var(--accent);margin-bottom:8px">${t.section} · ${typeName(t.type)}</h3><p style="font-size:14px;margin-bottom:12px">${t.q}</p>`;
@@ -446,11 +449,11 @@ function renderPhoneTask(area,t){
   h+='<div class="ph-tally" style="margin-top:10px"></div>';
   area.innerHTML=h;
   area.querySelectorAll(".ph-opt").forEach(b=>b.addEventListener("click",()=>{
-    const me=JSON.parse(localStorage.getItem("tvMe")||"{}");
-    const s=JSON.parse(localStorage.getItem("tvBoardState")||"{}");
-    const v=s.votes||{};const id=s.currentTaskId;if(!id)return;
-    v[id]=v[id]||{};v[id][b.dataset.k]=(v[id][b.dataset.k]||0)+1;s.votes=v;
-    localStorage.setItem("tvBoardState",JSON.stringify(s));
+    const cur=JSON.parse(localStorage.getItem("tvBoardState")||"{}");
+    const id=cur.currentTaskId;if(!id)return;
+    cur.votes=cur.votes||{};cur.votes[id]=cur.votes[id]||{};
+    cur.votes[id][b.dataset.k]=(cur.votes[id][b.dataset.k]||0)+1;
+    localStorage.setItem("tvBoardState",JSON.stringify(cur));
     b.style.borderColor="var(--accent)";
   }));
 }
