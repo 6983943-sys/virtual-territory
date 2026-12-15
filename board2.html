@@ -3,392 +3,307 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🛡️ Территория виртуальная</title>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<title>Территория виртуальная</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;900&family=Manrope:wght@600;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#0a0014;--cyan:#00f0ff;--pink:#ff3ea5;--violet:#a855f7;--lime:#b6ff00}
-html,body{height:100%}
-body{font-family:'Manrope',sans-serif;background:var(--bg);color:#fff;overflow:hidden}
-.bg-grid{position:fixed;inset:0;background-image:linear-gradient(rgba(168,85,247,0.08) 1px,transparent 1px),linear-gradient(90deg,rgba(168,85,247,0.08) 1px,transparent 1px);background-size:40px 40px;z-index:0;animation:gm 30s linear infinite}
-@keyframes gm{from{background-position:0 0}to{background-position:40px 40px}}
-.bg-glow{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 20% 20%,rgba(255,62,165,0.15) 0%,transparent 50%),radial-gradient(ellipse at 80% 80%,rgba(0,240,255,0.12) 0%,transparent 50%)}
-.app{position:relative;z-index:1;display:grid;grid-template-columns:1fr 300px;height:100vh;gap:14px;padding:14px}
-.board-panel{display:flex;flex-direction:column;min-height:0}
-.board-header{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;background:linear-gradient(135deg,rgba(168,85,247,0.15),rgba(255,62,165,0.1));backdrop-filter:blur(20px);border:1px solid rgba(168,85,247,0.4);border-radius:14px;margin-bottom:12px;flex-wrap:wrap;gap:10px}
-.board-title{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
-.board-title .icon{font-size:26px;animation:pulse 2s ease-in-out infinite}
-@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
-.board-title h1{font-family:'Unbounded',sans-serif;font-size:18px;font-weight:900;background:linear-gradient(135deg,var(--cyan),var(--pink),var(--violet));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-.board-title .sub{font-size:10px;color:rgba(255,255,255,0.4);letter-spacing:2px;text-transform:uppercase}
-.stats{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.stat-chip{padding:5px 12px;background:rgba(0,240,255,0.1);border:1px solid rgba(0,240,255,0.3);border-radius:999px;font-size:11px;font-weight:700;color:var(--cyan)}
-.stat-chip.pink{background:rgba(255,62,165,0.1);border-color:rgba(255,62,165,0.3);color:var(--pink)}
-.stat-chip.lime{background:rgba(182,255,0,0.1);border-color:rgba(182,255,0,0.3);color:var(--lime)}
-.ctrl-btns{display:flex;gap:6px;flex-wrap:wrap}
-.ctrl-btn{padding:7px 14px;background:linear-gradient(135deg,var(--cyan),var(--violet));color:#0a0014;border:none;border-radius:999px;font-size:11px;font-weight:800;cursor:pointer;font-family:inherit;letter-spacing:1px;text-transform:uppercase;transition:all 0.2s}
-.ctrl-btn:hover{transform:translateY(-2px)}
-.ctrl-btn:disabled{opacity:0.4;cursor:not-allowed;transform:none}
-.ctrl-btn.start{background:linear-gradient(135deg,var(--lime),var(--cyan))}
-.ctrl-btn.next{background:linear-gradient(135deg,var(--pink),var(--violet));color:#fff}
-.ctrl-btn.finish{background:rgba(255,255,255,0.1);color:#fff;border:1px solid rgba(255,255,255,0.2)}
-.board{flex:1;position:relative;background:linear-gradient(135deg,#1a0b2e 0%,#0f0520 100%);border:2px solid rgba(168,85,247,0.3);border-radius:18px;overflow-y:auto;padding:18px}
-.board-title-main{font-family:'Unbounded',sans-serif;font-size:15px;font-weight:900;color:var(--cyan);margin-bottom:14px;text-align:center;letter-spacing:2px;text-transform:uppercase}
-.rounds-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
-.round-card{background:rgba(255,255,255,0.04);border:2px solid rgba(168,85,247,0.3);border-radius:12px;padding:12px;cursor:pointer;transition:all 0.3s;text-align:center;position:relative}
-.round-card:hover{transform:translateY(-3px);border-color:var(--cyan);box-shadow:0 0 20px rgba(0,240,255,0.3)}
-.round-card.active{background:rgba(0,240,255,0.1);border-color:var(--cyan);box-shadow:0 0 25px rgba(0,240,255,0.4)}
-.round-card.done{background:rgba(182,255,0,0.08);border-color:var(--lime)}
-.round-card .num{font-family:'Unbounded',sans-serif;font-size:22px;font-weight:900;color:var(--cyan);margin-bottom:4px}
-.round-card .type{font-size:9px;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:1px}
-.round-card .badge{position:absolute;top:6px;right:6px;font-size:10px}
-.sidebar{display:flex;flex-direction:column;gap:12px;overflow-y:auto}
-.panel{background:rgba(255,255,255,0.06);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:14px;flex-shrink:0}
-.panel-title{font-family:'Unbounded',sans-serif;font-size:11px;font-weight:700;color:var(--cyan);margin-bottom:10px;letter-spacing:1px;text-transform:uppercase}
-.qr-panel{text-align:center}
-.qr-box{background:#fff;padding:8px;border-radius:12px;display:inline-block;margin-bottom:8px}
-.qr-box img{display:block;width:120px;height:120px}
-.qr-hint{font-size:10px;color:rgba(255,255,255,0.5)}
-.voters-list{max-height:220px;overflow-y:auto;font-size:12px}
-.voter-item{padding:6px 10px;background:rgba(0,240,255,0.08);border-radius:8px;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center}
-.voter-item .name{color:var(--cyan);font-weight:700}
-.voter-item .vote{color:var(--lime);font-weight:800;font-size:11px}
-.modal-overlay{position:fixed;inset:0;background:rgba(10,0,20,0.92);backdrop-filter:blur(10px);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px}
-.modal-overlay.show{display:flex}
-.modal{background:linear-gradient(135deg,rgba(26,11,46,0.98),rgba(15,5,32,0.98));border:2px solid rgba(168,85,247,0.5);border-radius:22px;padding:30px;max-width:700px;width:100%;max-height:85vh;overflow-y:auto}
-.modal-header{text-align:center;margin-bottom:20px}
-.modal-badge{display:inline-block;padding:5px 14px;background:rgba(0,240,255,0.15);border:1px solid rgba(0,240,255,0.4);border-radius:999px;font-size:10px;font-weight:700;color:var(--cyan);letter-spacing:2px;text-transform:uppercase;margin-bottom:12px}
-.modal-title{font-family:'Unbounded',sans-serif;font-size:clamp(20px,3.5vw,28px);font-weight:900;background:linear-gradient(135deg,var(--cyan),var(--pink));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;line-height:1.25;margin-bottom:10px}
-.modal-progress{height:5px;background:rgba(255,255,255,0.1);border-radius:999px;overflow:hidden;margin-bottom:18px}
-.modal-progress-bar{height:100%;background:linear-gradient(90deg,var(--cyan),var(--pink),var(--violet));transition:width 0.5s ease;border-radius:999px}
-.modal-options{display:flex;flex-direction:column;gap:9px;margin-bottom:18px}
-.modal-option{padding:14px 20px;background:rgba(255,255,255,0.05);border:2px solid rgba(255,255,255,0.1);border-radius:12px;cursor:pointer;transition:all 0.3s;font-size:14px;font-weight:600;color:#fff;text-align:left;font-family:inherit;display:flex;justify-content:space-between;align-items:center}
-.modal-option:hover:not(.disabled){background:rgba(0,240,255,0.1);border-color:var(--cyan)}
-.modal-option.selected{background:rgba(0,240,255,0.2);border-color:var(--cyan)}
-.modal-option.winner{background:rgba(182,255,0,0.2);border-color:var(--lime)}
-.modal-option.disabled{pointer-events:none;opacity:0.7}
-.option-text{flex:1}
-.option-votes{font-size:18px;font-weight:900;color:var(--lime)}
-.modal-result{margin-top:12px;padding:16px;background:rgba(182,255,0,0.1);border:1px solid rgba(182,255,0,0.4);border-radius:12px;display:none}
-.modal-result.show{display:block}
-.modal-result h4{font-family:'Unbounded',sans-serif;color:var(--lime);margin-bottom:8px;font-size:16px}
-.modal-result p{color:rgba(255,255,255,0.85);line-height:1.6;font-size:13px}
-.modal-result .law{margin-top:10px;padding:8px 12px;background:rgba(0,0,0,0.3);border-left:3px solid var(--lime);font-family:'Consolas',monospace;font-size:11px;color:var(--lime)}
-.name-overlay,.final-screen{position:fixed;inset:0;background:rgba(10,0,20,0.95);backdrop-filter:blur(20px);z-index:2000;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:30px}
-.name-overlay.show,.final-screen.show{display:flex}
-.name-overlay h2{font-family:'Unbounded',sans-serif;font-size:clamp(24px,5vw,36px);font-weight:900;background:linear-gradient(135deg,var(--lime),var(--cyan));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:15px}
-.name-overlay p{font-size:14px;color:rgba(255,255,255,0.7);margin-bottom:20px}
-.name-input{width:100%;max-width:320px;padding:14px 16px;background:rgba(0,0,0,0.4);border:2px solid rgba(168,85,247,0.4);border-radius:12px;color:#fff;font-size:16px;text-align:center;outline:none;margin-bottom:15px;font-family:inherit}
-.name-input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,240,255,0.2)}
-.name-submit{padding:12px 30px;background:linear-gradient(135deg,var(--lime),var(--cyan));color:#0a0014;border:none;border-radius:999px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;text-transform:uppercase;letter-spacing:1px}
-.final-icon{font-size:100px;margin-bottom:20px;animation:pulse 2s ease-in-out infinite}
-.final-title{font-family:'Unbounded',sans-serif;font-size:clamp(28px,6vw,46px);font-weight:900;background:linear-gradient(135deg,var(--lime),var(--cyan));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:15px}
-.final-text{font-size:15px;color:rgba(255,255,255,0.8);margin-bottom:25px;max-width:600px;line-height:1.6}
-.toast{position:fixed;top:15px;left:50%;transform:translateX(-50%) translateY(-200px);background:linear-gradient(135deg,var(--pink),var(--violet));color:#fff;padding:12px 24px;border-radius:999px;font-weight:800;font-size:13px;z-index:9999;transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1)}
+body{font-family:'Manrope',sans-serif;background:#0a0014;color:#fff;min-height:100vh;overflow-x:hidden}
+.header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:linear-gradient(135deg,rgba(168,85,247,0.2),rgba(255,62,165,0.1));border-bottom:2px solid rgba(168,85,247,0.4);flex-wrap:wrap;gap:10px}
+.header h1{font-family:'Unbounded',sans-serif;font-size:20px;background:linear-gradient(135deg,#00f0ff,#ff3ea5);-webkit-background-clip:text;-webkit-text-fill-color:transparent;cursor:pointer}
+.header .sub{font-size:10px;color:rgba(255,255,255,0.5);letter-spacing:2px}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:5px 12px;background:rgba(0,240,255,0.1);border:1px solid rgba(0,240,255,0.3);border-radius:999px;font-size:11px;font-weight:700;color:#00f0ff}
+.chip.pink{background:rgba(255,62,165,0.1);border-color:rgba(255,62,165,0.3);color:#ff3ea5}
+.chip.lime{background:rgba(182,255,0,0.1);border-color:rgba(182,255,0,0.3);color:#b6ff00}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+.btn{padding:7px 14px;border:none;border-radius:999px;font-size:11px;font-weight:800;cursor:pointer;font-family:inherit;text-transform:uppercase;letter-spacing:1px}
+.btn.green{background:linear-gradient(135deg,#b6ff00,#00f0ff);color:#0a0014}
+.btn.purple{background:linear-gradient(135deg,#ff3ea5,#a855f7);color:#fff}
+.btn.gray{background:rgba(255,255,255,0.1);color:#fff;border:1px solid rgba(255,255,255,0.2)}
+.btn:disabled{opacity:0.4;cursor:not-allowed}
+.main{display:grid;grid-template-columns:1fr 280px;gap:14px;padding:14px;min-height:calc(100vh - 70px)}
+.board{background:linear-gradient(135deg,#1a0b2e,#0f0520);border:2px solid rgba(168,85,247,0.3);border-radius:18px;padding:18px;overflow-y:auto}
+.board-title{font-family:'Unbounded',sans-serif;font-size:14px;color:#00f0ff;text-align:center;margin-bottom:14px;letter-spacing:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.card{background:rgba(255,255,255,0.04);border:2px solid rgba(168,85,247,0.3);border-radius:12px;padding:12px;cursor:pointer;text-align:center;transition:all 0.3s}
+.card:hover{transform:translateY(-3px);border-color:#00f0ff;box-shadow:0 0 20px rgba(0,240,255,0.3)}
+.card.active{background:rgba(0,240,255,0.1);border-color:#00f0ff}
+.card.done{background:rgba(182,255,0,0.08);border-color:#b6ff00}
+.card .n{font-family:'Unbounded',sans-serif;font-size:22px;font-weight:900;color:#00f0ff}
+.card .t{font-size:9px;color:rgba(255,255,255,0.5);text-transform:uppercase;margin-top:4px}
+.sidebar{display:flex;flex-direction:column;gap:12px}
+.panel{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:14px}
+.panel h3{font-family:'Unbounded',sans-serif;font-size:11px;color:#00f0ff;margin-bottom:10px;letter-spacing:1px}
+.qr-box{background:#fff;padding:8px;border-radius:12px;display:inline-block}
+.qr-box img{width:110px;height:110px;display:block}
+.vlist{max-height:200px;overflow-y:auto;font-size:12px}
+.vitem{padding:5px 8px;background:rgba(0,240,255,0.08);border-radius:8px;margin-bottom:3px;display:flex;justify-content:space-between}
+.vitem .nm{color:#00f0ff;font-weight:700}
+.vitem .vt{color:#b6ff00;font-weight:800;font-size:11px}
+.modal-bg{position:fixed;inset:0;background:rgba(10,0,20,0.92);backdrop-filter:blur(10px);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-bg.show{display:flex}
+.modal{background:linear-gradient(135deg,#1a0b2e,#0f0520);border:2px solid rgba(168,85,247,0.5);border-radius:22px;padding:30px;max-width:680px;width:100%;max-height:85vh;overflow-y:auto}
+.modal h2{font-family:'Unbounded',sans-serif;font-size:24px;background:linear-gradient(135deg,#00f0ff,#ff3ea5);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-align:center;margin-bottom:20px}
+.opts{display:flex;flex-direction:column;gap:9px;margin-bottom:18px}
+.opt{padding:14px 20px;background:rgba(255,255,255,0.05);border:2px solid rgba(255,255,255,0.1);border-radius:12px;cursor:pointer;font-size:14px;font-weight:600;color:#fff;text-align:left;font-family:inherit;display:flex;justify-content:space-between;align-items:center}
+.opt:hover{background:rgba(0,240,255,0.1);border-color:#00f0ff}
+.opt.sel{background:rgba(0,240,255,0.2);border-color:#00f0ff}
+.opt.win{background:rgba(182,255,0,0.2);border-color:#b6ff00}
+.opt.dis{pointer-events:none;opacity:0.7}
+.ov{font-size:18px;font-weight:900;color:#b6ff00}
+.res{margin-top:12px;padding:16px;background:rgba(182,255,0,0.1);border:1px solid rgba(182,255,0,0.4);border-radius:12px;display:none}
+.res.show{display:block}
+.res h4{font-family:'Unbounded',sans-serif;color:#b6ff00;margin-bottom:8px}
+.res p{color:rgba(255,255,255,0.85);font-size:13px;line-height:1.6}
+.name-bg{position:fixed;inset:0;background:rgba(10,0,20,0.95);backdrop-filter:blur(20px);z-index:2000;display:none;align-items:center;justify-content:center;flex-direction:column;padding:30px}
+.name-bg.show{display:flex}
+.name-bg h2{font-family:'Unbounded',sans-serif;font-size:28px;background:linear-gradient(135deg,#b6ff00,#00f0ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:15px}
+.name-bg input{width:100%;max-width:300px;padding:14px;background:rgba(0,0,0,0.4);border:2px solid rgba(168,85,247,0.4);border-radius:12px;color:#fff;font-size:16px;text-align:center;outline:none;margin-bottom:15px;font-family:inherit}
+.name-bg input:focus{border-color:#00f0ff}
+.name-bg button{padding:12px 30px;background:linear-gradient(135deg,#b6ff00,#00f0ff);color:#0a0014;border:none;border-radius:999px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;text-transform:uppercase}
+.badge{position:fixed;top:10px;right:10px;padding:6px 14px;background:linear-gradient(135deg,#b6ff00,#00f0ff);color:#0a0014;border-radius:999px;font-size:11px;font-weight:800;z-index:1500;display:none}
+.badge.show{display:block}
+.toast{position:fixed;top:15px;left:50%;transform:translateX(-50%) translateY(-200px);background:linear-gradient(135deg,#ff3ea5,#a855f7);color:#fff;padding:12px 24px;border-radius:999px;font-weight:800;font-size:13px;z-index:9999;transition:transform 0.4s}
 .toast.show{transform:translateX(-50%) translateY(0)}
-.kurator-badge{position:fixed;top:10px;right:10px;padding:6px 14px;background:linear-gradient(135deg,var(--lime),var(--cyan));color:#0a0014;border-radius:999px;font-size:11px;font-weight:800;z-index:1500;display:none;text-transform:uppercase;letter-spacing:1px}
-.kurator-badge.show{display:block}
-@media (max-width:1000px){body{overflow:auto}.app{grid-template-columns:1fr;height:auto}.sidebar{order:-1}.board{min-height:60vh}}
-@media (max-width:600px){.app{padding:8px}.modal{padding:20px}.rounds-grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}.round-card{padding:10px}.round-card .num{font-size:18px}}
+@media(max-width:900px){.main{grid-template-columns:1fr}.sidebar{order:-1}}
 </style>
 </head>
 <body>
-<div class="bg-grid"></div>
-<div class="bg-glow"></div>
-<div class="kurator-badge" id="kuratorBadge">👨‍🏫 Куратор</div>
-<div class="app">
-<div class="board-panel">
-<div class="board-header">
-<div class="board-title" id="boardTitle"><span class="icon">🛡️</span><div><h1>ТЕРРИТОРИЯ ВИРТУАЛЬНАЯ</h1><div class="sub">Двойной клик → пароль куратора</div></div></div>
+<div class="header">
+<div style="cursor:pointer" id="hdr"><h1>🛡️ ТЕРРИТОРИЯ ВИРТУАЛЬНАЯ</h1><div class="sub">Двойной клик → пароль куратора</div></div>
 <div class="stats">
-<div class="stat-chip">👥 <span id="onlineCount">1</span> online</div>
-<div class="stat-chip pink">📊 <span id="votesCount">0</span></div>
-<div class="stat-chip lime">📝 <span id="taskCount">0</span>/<span id="taskTotal">0</span></div>
+<div class="chip">👥 <span id="onC">1</span></div>
+<div class="chip pink">📊 <span id="vC">0</span></div>
+<div class="chip lime">📝 <span id="tC">0</span>/<span id="tT">0</span></div>
 </div>
-<div class="ctrl-btns">
-<button class="ctrl-btn start" id="btnStart">▶ Начать</button>
-<button class="ctrl-btn next" id="btnNext" disabled>⏭ Далее</button>
-<button class="ctrl-btn finish" id="btnFinish" disabled>⏹ Завершить</button>
-<button class="ctrl-btn finish" id="btnReset">🔄 Сброс</button>
+<div class="btns">
+<button class="btn green" id="bS">▶ Начать</button>
+<button class="btn purple" id="bN" disabled>⏭ Далее</button>
+<button class="btn gray" id="bF" disabled>⏹ Завершить</button>
+<button class="btn gray" id="bR">🔄 Сброс</button>
 </div>
 </div>
+<div class="main">
 <div class="board">
-<div class="board-title-main">🎯 Все раунды · кликните для запуска</div>
-<div class="rounds-grid" id="roundsGrid"></div>
-</div>
+<div class="board-title">🎯 Все раунды · кликните для запуска</div>
+<div class="grid" id="grid"></div>
 </div>
 <div class="sidebar">
-<div class="panel qr-panel">
-<div class="panel-title">📱 Присоединиться</div>
-<div class="qr-box"><img src="" alt="QR" id="qrCodeImg"></div>
-<div class="qr-hint">Отсканируйте QR-код телефоном</div>
+<div class="panel" style="text-align:center">
+<h3>📱 QR-код</h3>
+<div class="qr-box"><img id="qr" src=""></div>
+<div style="font-size:10px;color:rgba(255,255,255,0.5);margin-top:6px">Отсканируйте телефоном</div>
 </div>
 <div class="panel">
-<div class="panel-title">👥 Проголосовали (<span id="votersTotal">0</span>)</div>
-<div class="voters-list" id="votersList">
-<div style="color:rgba(255,255,255,0.4);font-size:11px;text-align:center;padding:10px">Пока никто не голосовал</div>
-</div>
+<h3>👥 Проголосовали (<span id="vT">0</span>)</h3>
+<div class="vlist" id="vL"><div style="color:rgba(255,255,255,0.4);font-size:11px;text-align:center;padding:10px">Пока никто</div></div>
 </div>
 <div class="panel">
-<div class="panel-title">📋 Как играть</div>
+<h3>📋 Как играть</h3>
 <div style="font-size:11px;color:rgba(255,255,255,0.7);line-height:1.6">
-<p>🔐 Куратор: двойной клик по заголовку → 0000</p>
+<p>🔐 Двойной клик по заголовку → 0000</p>
 <p>👆 Клик по раунду → задание у всех</p>
-<p>📱 Студенты голосуют на телефонах</p>
+<p>📱 Студенты голосуют</p>
 <p>👥 Справа видно кто проголосовал</p>
-<p>➡️ «⏭ Далее» или клавиша →</p>
 </div>
 </div>
 </div>
 </div>
-<!-- ВВОД ИМЕНИ (только для студентов) -->
-<div class="name-overlay" id="nameOverlay">
+<div class="name-bg" id="nameBg">
 <h2>👋 Привет!</h2>
-<p>Введите ваше имя, чтобы участвовать в голосовании</p>
-<input type="text" class="name-input" id="nameInput" placeholder="Ваше имя" maxlength="20" autocomplete="off">
-<button class="name-submit" id="nameSubmit">Войти</button>
+<p style="color:rgba(255,255,255,0.7);margin-bottom:15px">Введите имя для голосования</p>
+<input id="nameIn" placeholder="Ваше имя" maxlength="20">
+<button id="nameBtn">Войти</button>
 </div>
-<!-- МОДАЛКА ЗАДАНИЯ -->
-<div class="modal-overlay" id="modalOverlay">
+<div class="modal-bg" id="modBg">
 <div class="modal">
-<div class="modal-header">
-<div class="modal-badge" id="modalBadge">Задание 1</div>
-<h2 class="modal-title" id="modalTitle">Загрузка...</h2>
-</div>
-<div class="modal-progress"><div class="modal-progress-bar" id="modalProgress" style="width:0%"></div></div>
-<div class="modal-options" id="modalOptions"></div>
-<div class="modal-result" id="modalResult">
-<h4 id="resultTitle">🏆 Выбор группы</h4>
-<p id="resultText"></p>
-<div class="law" id="resultLaw" style="display:none"></div>
-</div>
-<div style="font-size:12px;color:rgba(255,255,255,0.6);margin-top:10px">Проголосовало: <b id="votedCount" style="color:var(--cyan)">0</b></div>
+<div style="text-align:center;margin-bottom:10px"><span id="mB" style="display:inline-block;padding:5px 14px;background:rgba(0,240,255,0.15);border:1px solid rgba(0,240,255,0.4);border-radius:999px;font-size:10px;font-weight:700;color:#00f0ff;letter-spacing:2px"></span></div>
+<h2 id="mT"></h2>
+<div class="opts" id="mO"></div>
+<div class="res" id="mR"><h4 id="rT"></h4><p id="rP"></p><div id="rL" style="margin-top:10px;padding:8px 12px;background:rgba(0,0,0,0.3);border-left:3px solid #b6ff00;font-family:monospace;font-size:11px;color:#b6ff00;display:none"></div></div>
+<div style="font-size:12px;color:rgba(255,255,255,0.6);margin-top:10px">Проголосовало: <b id="vD" style="color:#00f0ff">0</b></div>
 </div>
 </div>
-<!-- ЭКРАН ЗАВЕРШЕНИЯ -->
-<div class="final-screen" id="finalScreen">
-<div class="final-icon">🏆</div>
-<h1 class="final-title">Голосование завершено!</h1>
-<p class="final-text">Все раунды пройдены. Обсудите результаты с куратором.</p>
-<button class="ctrl-btn start" onclick="location.reload()">🔄 Начать заново</button>
-</div>
-<div class="toast" id="toast"><span id="toastText"></span></div>
+<div class="badge" id="kBadge">👨‍🏫 Куратор</div>
+<div class="toast" id="toast"></div>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 <script>
-const firebaseConfig={apiKey:"AIzaSyB1LjFlueYVdN9iIck8UuGEatWf3GewgeA",authDomain:"umniki-board.firebaseapp.com",databaseURL:"https://umniki-board-default-rtdb.europe-west1.firebasedatabase.app",projectId:"umniki-board",storageBucket:"umniki-board.firebasestorage.app",messagingSenderId:"291878848891",appId:"1:291878848891:web:b8afc09c7add4d3f52d5de"};
-const TEACHER_PASSWORD='0000';
-const TASKS=[
-{badge:'Квиз · Правда или миф',title:'Искусственный интеллект умеет чувствовать эмоции',options:['ПРАВДА','МИФ'],correct:'МИФ',explain:'ИИ имитирует понимание эмоций, но не испытывает их.'},
-{badge:'Квиз · Правда или миф',title:'Алгоритм соцсетей может влиять на ваше настроение',options:['ПРАВДА','МИФ'],correct:'ПРАВДА',explain:'Контент, подобранный алгоритмом, меняет эмоциональное состояние за 15 минут.'},
-{badge:'Квиз · Правда или миф',title:'Дипфейк можно отличить от реального видео невооружённым глазом',options:['ПРАВДА','МИФ'],correct:'МИФ',explain:'Современные дипфейки неотличимы для 70% людей без проверки.'},
-{badge:'Квиз · Правда или миф',title:'Если вы удалили переписку, она исчезла навсегда',options:['ПРАВДА','МИФ'],correct:'МИФ',explain:'Данные хранятся на серверах, в бэкапах, у собеседника.'},
-{badge:'Квиз · Правда или миф',title:'Нейросеть может написать дипломную работу',options:['ПРАВДА','МИФ'],correct:'ПРАВДА',explain:'Но ответственность за ошибки и плагиат — на авторе.'},
-{badge:'Квиз · Правда или миф',title:'Голос человека можно клонировать по 3 секундам записи',options:['ПРАВДА','МИФ'],correct:'ПРАВДА',explain:'Технологии вроде ElevenLabs клонируют голос по короткому фрагменту.'},
-{badge:'Квиз · Правда или миф',title:'Если фото выложено в соцсеть, его нельзя полностью удалить',options:['ПРАВДА','МИФ'],correct:'ПРАВДА',explain:'Скриншоты, кэш, репосты — след остаётся навсегда.'},
-{badge:'Квиз · Правда или миф',title:'ИИ может заменить портного или дизайнера',options:['ПРАВДА','МИФ'],correct:'МИФ',explain:'ИИ генерирует эскизы, но не шьёт и не чувствует моду.'},
-{badge:'Ситуация · Дипфейк друга',title:'В группе выложили видео, где Алина оскорбляет преподавателя. Алина этого не делала. Что делать?',options:['Удалить видео и молчать','Записать опровержение','Обратиться к куратору','Найти автора и наказать'],correct:['Записать опровержение','Обратиться к куратору'],explain:'Главное — зафиксировать факт и обратиться к взрослым.',law:'ст. 178, 179, 189 УК РБ; Закон РБ № 99-З'},
-{badge:'Ситуация · ИИ нарисовал — я сшила',title:'Студентка сшила платье по эскизу нейросети и указала: «Мой дизайн». Честно ли это?',options:['Да, она вложила труд','Нет, автор — нейросеть','Нужно указать, что использован ИИ'],correct:'Нужно указать, что использован ИИ',explain:'Честность — часть бренда. Укажите роль ИИ.',law:'Постановление Совмина РБ № 149 от 15.03.2021'},
-{badge:'Ситуация · Группа-ловушка',title:'Незнакомец предлагает подписаться на группу с фото студентов без разрешения. Что делать?',options:['Подписаться и посмотреть','Сообщить куратору','Написать в поддержку соцсети','Проигнорировать'],correct:['Сообщить куратору','Написать в поддержку соцсети'],explain:'Фото без согласия — нарушение закона.',law:'ст. 130 УК РБ; Закон РБ № 455-З'},
-{badge:'Ситуация · ИИ-помощник',title:'Студент копирует текст ChatGPT, меняет пару слов и сдаёт. Это обман?',options:['Нет, это инструмент','Да, это плагиат','Зависит от честности'],correct:'Зависит от честности',explain:'ИИ — инструмент. Сдавать машинный текст как свой — обман.',law:'Кодекс РБ об образовании, ст. 39'},
-{badge:'Дипфейк или правда?',title:'Фото студента в аудитории',options:['Реальное','Сгенерировано ИИ'],correct:'Реальное',explain:'Признак: естественный свет, детали фона.'},
-{badge:'Дипфейк или правда?',title:'Фото знаменитости в несуществующем месте',options:['Реальное','Сгенерировано ИИ'],correct:'Сгенерировано ИИ',explain:'Признак: странные тени, лишние пальцы.'},
-{badge:'Дипфейк или правда?',title:'Скриншот переписки',options:['Реальное','Сгенерировано ИИ'],correct:'Реальное',explain:'Признак: стандартный интерфейс мессенджера.'},
-{badge:'Дипфейк или правда?',title:'Портрет человека, которого не существует',options:['Реальное','Сгенерировано ИИ'],correct:'Сгенерировано ИИ',explain:'Признак: слишком идеальная кожа, симметрия.'},
-{badge:'Дипфейк или правда?',title:'Фото платья из реального показа',options:['Реальное','Сгенерировано ИИ'],correct:'Реальное',explain:'Признак: ткань, складки, модель.'},
-{badge:'Дипфейк или правда?',title:'Фото платья, которого нет в коллекции',options:['Реальное','Сгенерировано ИИ'],correct:'Сгенерировано ИИ',explain:'Признак: невозможные складки, размытые детали.'}
+const FC={apiKey:"AIzaSyB1LjFlueYVdN9iIck8UuGEatWf3GewgeA",authDomain:"umniki-board.firebaseapp.com",databaseURL:"https://umniki-board-default-rtdb.europe-west1.firebasedatabase.app",projectId:"umniki-board",storageBucket:"umniki-board.firebasestorage.app",messagingSenderId:"291878848891",appId:"1:291878848891:web:b8afc09c7add4d3f52d5de"};
+const PW='0000';
+const T=[
+{b:'Квиз',t:'ИИ умеет чувствовать эмоции',o:['ПРАВДА','МИФ'],c:'МИФ',e:'ИИ имитирует эмоции, но не чувствует их.'},
+{b:'Квиз',t:'Алгоритм соцсетей влияет на настроение',o:['ПРАВДА','МИФ'],c:'ПРАВДА',e:'Контент меняет эмоциональное состояние за 15 минут.'},
+{b:'Квиз',t:'Дипфейк можно отличить невооружённым глазом',o:['ПРАВДА','МИФ'],c:'МИФ',e:'70% людей не отличают современные дипфейки.'},
+{b:'Квиз',t:'Удалённая переписка исчезает навсегда',o:['ПРАВДА','МИФ'],c:'МИФ',e:'Данные хранятся на серверах и у собеседника.'},
+{b:'Квиз',t:'Нейросеть может написать диплом',o:['ПРАВДА','МИФ'],c:'ПРАВДА',e:'Но ответственность за ошибки — на авторе.'},
+{b:'Квиз',t:'Голос можно клонировать по 3 секундам',o:['ПРАВДА','МИФ'],c:'ПРАВДА',e:'Технологии вроде ElevenLabs делают это.'},
+{b:'Квиз',t:'Фото из соцсети нельзя полностью удалить',o:['ПРАВДА','МИФ'],c:'ПРАВДА',e:'Скриншоты и кэш остаются навсегда.'},
+{b:'Квиз',t:'ИИ заменит портного или дизайнера',o:['ПРАВДА','МИФ'],c:'МИФ',e:'ИИ делает эскизы, но не шьёт и не чувствует моду.'},
+{b:'Ситуация',t:'В группе фейковое видео с Алиной. Что делать?',o:['Удалить и молчать','Записать опровержение','Обратиться к куратору','Найти автора'],c:['Записать опровержение','Обратиться к куратору'],e:'Главное — зафиксировать факт и обратиться к взрослым.',l:'ст. 178, 179, 189 УК РБ'},
+{b:'Ситуация',t:'Платье по эскизу ИИ — «Мой дизайн». Честно?',o:['Да','Нет','Указать роль ИИ'],c:'Указать роль ИИ',e:'Честность — часть бренда.',l:'Постановление Совмина РБ № 149'},
+{b:'Ситуация',t:'Группа с фото студентов без разрешения',o:['Подписаться','Сообщить куратору','Написать в поддержку','Игнорировать'],c:['Сообщить куратору','Написать в поддержку'],e:'Фото без согласия — нарушение закона.',l:'ст. 130 УК РБ'},
+{b:'Ситуация',t:'Скопировал ChatGPT, сдал как своё. Обман?',o:['Нет','Да','Зависит от честности'],c:'Зависит от честности',e:'Сдавать машинный текст как свой — обман.',l:'Кодекс РБ об образовании, ст. 39'},
+{b:'Дипфейк',t:'Фото студента в аудитории',o:['Реальное','ИИ'],c:'Реальное',e:'Естественный свет, детали фона.'},
+{b:'Дипфейк',t:'Фото знаменитости в несуществующем месте',o:['Реальное','ИИ'],c:'ИИ',e:'Странные тени, лишние пальцы.'},
+{b:'Дипфейк',t:'Скриншот переписки',o:['Реальное','ИИ'],c:'Реальное',e:'Стандартный интерфейс мессенджера.'},
+{b:'Дипфейк',t:'Портрет несуществующего человека',o:['Реальное','ИИ'],c:'ИИ',e:'Слишком идеальная кожа.'},
+{b:'Дипфейк',t:'Фото платья с показа',o:['Реальное','ИИ'],c:'Реальное',e:'Ткань, складки, модель.'},
+{b:'Дипфейк',t:'Фото платья, которого нет в коллекции',o:['Реальное','ИИ'],c:'ИИ',e:'Невозможные складки.'}
 ];
-let currentTask=-1,votingOpen=false,kuratorAuth=false,userName='';
-let userId=localStorage.getItem('voting_user_id');
-if(!userId){userId='user_'+Math.random().toString(36).substr(2,9);localStorage.setItem('voting_user_id',userId);}
-let useFirebase=false,sessionRef=null,votesRef=null,presenceRef=null;
-try{if(typeof firebase!=='undefined'){firebase.initializeApp(firebaseConfig);const db=firebase.database();sessionRef=db.ref('voting_session');votesRef=db.ref('votes');presenceRef=db.ref('presence');useFirebase=true;}}catch(e){console.warn(e);}
-const modalOverlay=document.getElementById('modalOverlay');
-const nameOverlay=document.getElementById('nameOverlay');
-function toast(t){document.getElementById('toastText').textContent=t;const el=document.getElementById('toast');el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2500);}
+let cur=-1,open=false,isK=false,name='';
+let uid=localStorage.getItem('uid');
+if(!uid){uid='u'+Math.random().toString(36).substr(2,9);localStorage.setItem('uid',uid);}
+let fb=false,sR=null,vR=null,pR=null;
+try{firebase.initializeApp(FC);const d=firebase.database();sR=d.ref('session');vR=d.ref('votes');pR=d.ref('p');fb=true;}catch(e){}
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2000);}
 // QR
-const url=window.location.href;
-if(url.startsWith('http')){document.getElementById('qrCodeImg').src='https://api.qrserver.com/v1/create-qr-code/?size=120x120&margin=6&data='+encodeURIComponent(url);}
-// Сетка раундов
-function renderRounds(){
-const grid=document.getElementById('roundsGrid');
-grid.innerHTML='';
-TASKS.forEach((t,i)=>{
-const card=document.createElement('div');
-card.className='round-card';
-if(i===currentTask)card.classList.add('active');
-if(i<currentTask)card.classList.add('done');
-card.innerHTML='<div class="num">'+(i+1)+'</div><div class="type">'+t.badge.split('·')[0].trim()+'</div><div class="badge">'+(t.type==='quiz'?'❓':t.type==='situation'?'🎭':'👁️')+'</div>';
-card.addEventListener('click',()=>openRound(i));
-grid.appendChild(card);
+const u=location.href;
+if(u.startsWith('http'))document.getElementById('qr').src='https://api.qrserver.com/v1/create-qr-code/?size=110x110&data='+encodeURIComponent(u);
+// Сетка
+function drawGrid(){
+const g=document.getElementById('grid');g.innerHTML='';
+T.forEach((t,i)=>{
+const c=document.createElement('div');
+c.className='card'+(i===cur?' active':'')+(i<cur?' done':'');
+c.innerHTML='<div class="n">'+(i+1)+'</div><div class="t">'+t.b+'</div>';
+c.onclick=()=>openRound(i);
+g.appendChild(c);
 });
-document.getElementById('taskTotal').textContent=TASKS.length;
+document.getElementById('tT').textContent=T.length;
 }
-renderRounds();
-// Ввод имени (только для студентов, куратор пропускает)
-const savedName=localStorage.getItem('voting_user_name');
-const isKurator=localStorage.getItem('kurator_mode')==='true';
-if(isKurator){kuratorAuth=true;document.getElementById('kuratorBadge').classList.add('show');nameOverlay.style.display='none';userName='Куратор';}
-else if(savedName){userName=savedName;nameOverlay.style.display='none';}
-else{nameOverlay.classList.add('show');}
-document.getElementById('nameSubmit').addEventListener('click',()=>{
-const n=document.getElementById('nameInput').value.trim();
-if(n.length<2){toast('⚠️ Введите имя (минимум 2 символа)');return;}
-userName=n;
-localStorage.setItem('voting_user_name',n);
-nameOverlay.classList.remove('show');
-toast('👋 Привет, '+n+'!');
-});
-document.getElementById('nameInput').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('nameSubmit').click();});
+drawGrid();
+// Имя
+const sn=localStorage.getItem('uname');
+const ik=localStorage.getItem('isK')==='1';
+if(ik){isK=true;name='Куратор';document.getElementById('kBadge').classList.add('show');}
+else if(sn){name=sn;}
+else{document.getElementById('nameBg').classList.add('show');}
+document.getElementById('nameBtn').onclick=()=>{
+const n=document.getElementById('nameIn').value.trim();
+if(n.length<2){toast('Минимум 2 символа');return;}
+name=n;localStorage.setItem('uname',n);
+document.getElementById('nameBg').classList.remove('show');
+toast('👋 Привет, '+name+'!');
+};
+document.getElementById('nameIn').onkeydown=e=>{if(e.key==='Enter')document.getElementById('nameBtn').click();};
 // Присутствие
-if(useFirebase){
-const u=presenceRef.child(userId);
-u.set({online:true,lastSeen:Date.now(),name:userName||'Аноним',kurator:kuratorAuth});
-u.onDisconnect().remove();
-setInterval(()=>u.update({lastSeen:Date.now(),name:userName||'Аноним',kurator:kuratorAuth}),10000);
-presenceRef.on('value',s=>{
-const n=Date.now();
-const c=Object.values(s.val()||{}).filter(u=>n-(u.lastSeen||0)<30000).length;
-document.getElementById('onlineCount').textContent=Math.max(1,c);
-});
-}
-// Вход куратора (двойной клик по заголовку)
-let clickCount=0,clickTimer=null;
-document.getElementById('boardTitle').addEventListener('click',()=>{
-clickCount++;
-clearTimeout(clickTimer);
-if(clickCount>=2){
-clickCount=0;
-const p=prompt('🔐 Пароль куратора:');
-if(p===TEACHER_PASSWORD){
-kuratorAuth=true;
-localStorage.setItem('kurator_mode','true');
-document.getElementById('kuratorBadge').classList.add('show');
-nameOverlay.classList.remove('show');
-nameOverlay.style.display='none';
-userName='Куратор';
-toast('✅ Режим куратора активирован');
-renderRounds();updateButtons();
-}else if(p!==null)toast('❌ Неверный пароль');
-}else{
-clickTimer=setTimeout(()=>{clickCount=0;},400);
-}
-});
-// Открыть раунд
+if(fb){const u=pR.child(uid);u.set({on:true,ls:Date.now(),nm:name||'?'});u.onDisconnect().remove();setInterval(()=>u.update({ls:Date.now(),nm:name||'?'}),10000);pR.on('value',s=>{const n=Date.now();const c=Object.values(s.val()||{}).filter(u=>n-(u.ls||0)<30000).length;document.getElementById('onC').textContent=Math.max(1,c);});}
+// Вход куратора
+let cc=0,ct=null;
+document.getElementById('hdr').onclick=()=>{
+cc++;clearTimeout(ct);
+if(cc>=2){cc=0;const p=prompt('🔐 Пароль куратора:');
+if(p===PW){isK=true;localStorage.setItem('isK','1');name='Куратор';document.getElementById('kBadge').classList.add('show');document.getElementById('nameBg').classList.remove('show');toast('✅ Куратор');drawGrid();updBtns();}
+else if(p!==null)toast('❌ Неверно');
+}else{ct=setTimeout(()=>cc=0,400);}
+};
 function openRound(i){
-if(!kuratorAuth){
-// Студент пытается кликнуть — просим имя если не введено
-if(!userName){nameOverlay.classList.add('show');return;}
-toast('⚠️ Раунд откроет куратор');
-return;
+if(!isK){if(!name){document.getElementById('nameBg').classList.add('show');return;}toast('⚠️ Только куратор');return;}
+if(i===cur&&open)return;
+cur=i;open=true;showTask(i);updBtns();
+if(fb)sR.set({cur:i,open:true,on:true});
+toast('🎯 Раунд '+(i+1));
 }
-if(i===currentTask&&votingOpen)return;
-currentTask=i;votingOpen=true;
-showTask(i);updateButtons();
-if(useFirebase)sessionRef.update({currentTask:i,votingOpen:true,started:true});
-toast('🎯 Раунд '+(i+1)+' открыт!');
-}
-// Кнопки управления
-function doStart(){if(!kuratorAuth){toast('⚠️ Сначала войдите как куратор (двойной клик по заголовку)');return;}openRound(0);}
-function doNext(){if(!kuratorAuth)return;if(currentTask<TASKS.length-1){openRound(currentTask+1);}else doFinish();}
-function doFinish(){if(!kuratorAuth)return;currentTask=TASKS.length;votingOpen=false;showFinal();updateButtons();if(useFirebase)sessionRef.update({currentTask:TASKS.length,votingOpen:false});}
-function doReset(){if(!kuratorAuth){toast('⚠️ Только куратор');return;}const p=prompt('🔐 Пароль куратора:');if(p!==TEACHER_PASSWORD){if(p!==null)toast('❌ Неверный пароль');return;}if(!confirm('Сбросить голосование?'))return;currentTask=-1;votingOpen=false;modalOverlay.classList.remove('show');document.getElementById('finalScreen').classList.remove('show');renderRounds();updateButtons();if(useFirebase)sessionRef.set({started:false,currentTask:-1,votingOpen:false});toast('✅ Сессия сброшена');}
-[['btnStart',doStart],['btnNext',doNext],['btnFinish',doFinish],['btnReset',doReset]].forEach(([id,fn])=>document.getElementById(id).addEventListener('click',fn));
-document.addEventListener('keydown',e=>{if(kuratorAuth&&e.key==='ArrowRight')doNext();});
-function updateButtons(){
-const bS=document.getElementById('btnStart'),bN=document.getElementById('btnNext'),bF=document.getElementById('btnFinish');
-if(currentTask<0){bS.disabled=false;bN.disabled=true;bF.disabled=true;}
-else if(currentTask<TASKS.length){bS.disabled=true;bN.disabled=!votingOpen;bF.disabled=false;}
+function doStart(){if(!isK){toast('⚠️ Двойной клик по заголовку → 0000');return;}openRound(0);}
+function doNext(){if(!isK)return;if(cur<T.length-1)openRound(cur+1);else doFinish();}
+function doFinish(){if(!isK)return;cur=T.length;open=false;document.getElementById('modBg').classList.remove('show');updBtns();if(fb)sR.set({on:false});}
+function doReset(){if(!isK){toast('⚠️ Только куратор');return;}const p=prompt('🔐 Пароль:');if(p!==PW){if(p!==null)toast('❌');return;}if(!confirm('Сброс?'))return;cur=-1;open=false;document.getElementById('modBg').classList.remove('show');drawGrid();updBtns();if(fb)sR.set({on:false});toast('✅ Сброшено');}
+document.getElementById('bS').onclick=doStart;
+document.getElementById('bN').onclick=doNext;
+document.getElementById('bF').onclick=doFinish;
+document.getElementById('bR').onclick=doReset;
+document.onkeydown=e=>{if(isK&&e.key==='ArrowRight')doNext();};
+function updBtns(){
+const bS=document.getElementById('bS'),bN=document.getElementById('bN'),bF=document.getElementById('bF');
+if(cur<0){bS.disabled=false;bN.disabled=true;bF.disabled=true;}
+else if(cur<T.length){bS.disabled=true;bN.disabled=!open;bF.disabled=false;}
 else{bS.disabled=true;bN.disabled=true;bF.disabled=true;}
 }
-// Подписка на сессию
-if(useFirebase){
-sessionRef.on('value',s=>{
+// Подписка
+if(fb){
+sR.on('value',s=>{
 const d=s.val();
-if(!d||!d.started){
-if(currentTask>=0){currentTask=-1;votingOpen=false;modalOverlay.classList.remove('show');renderRounds();updateButtons();}
+if(!d||!d.on){
+if(cur>=0){cur=-1;open=false;document.getElementById('modBg').classList.remove('show');drawGrid();updBtns();}
 return;
 }
-const nt=d.currentTask??-1,no=d.votingOpen??true;
-if(nt!==currentTask||no!==votingOpen){
-currentTask=nt;votingOpen=no;
-if(currentTask>=0&&currentTask<TASKS.length)showTask(currentTask);
-else if(currentTask>=TASKS.length){modalOverlay.classList.remove('show');showFinal();}
-renderRounds();updateButtons();
+const nt=d.cur??-1,no=d.open??true;
+if(nt!==cur||no!==open){
+cur=nt;open=no;
+if(cur>=0&&cur<T.length)showTask(cur);
+else if(cur>=T.length){document.getElementById('modBg').classList.remove('show');}
+drawGrid();updBtns();
 }
 });
-votesRef.on('value',s=>{
+vR.on('value',s=>{
 const all=s.val()||{};
-const tv=all['task_'+currentTask]||{};
-updateVotes(tv);
+const tv=all['t'+cur]||{};
+updVotes(tv);
 });
 }
 function showTask(i){
-const t=TASKS[i];if(!t)return;
-document.getElementById('modalBadge').textContent=t.badge;
-document.getElementById('modalTitle').textContent=t.title;
-document.getElementById('taskCount').textContent=i+1;
-const od=document.getElementById('modalOptions');od.innerHTML='';
-t.options.forEach(o=>{
+const t=T[i];if(!t)return;
+document.getElementById('mB').textContent=t.b+' · Раунд '+(i+1);
+document.getElementById('mT').textContent=t.t;
+document.getElementById('tC').textContent=i+1;
+const o=document.getElementById('mO');o.innerHTML='';
+t.o.forEach(op=>{
 const b=document.createElement('button');
-b.className='modal-option';
-b.innerHTML='<span class="option-text">'+o+'</span><span class="option-votes">⭐ <span class="vote-count" data-option="'+o+'">0</span></span>';
-b.addEventListener('click',()=>castVote(o));
-od.appendChild(b);
+b.className='opt';
+b.innerHTML='<span>'+op+'</span><span class="ov">⭐ <span class="vc" data-o="'+op+'">0</span></span>';
+b.onclick=()=>castVote(op);
+o.appendChild(b);
 });
-document.getElementById('modalResult').classList.remove('show');
-modalOverlay.classList.add('show');
-document.getElementById('modalProgress').style.width=((i+1)/TASKS.length*100)+'%';
+document.getElementById('mR').classList.remove('show');
+document.getElementById('modBg').classList.add('show');
 }
 function castVote(o){
-if(!votingOpen||currentTask<0)return;
-if(!userName){nameOverlay.classList.add('show');return;}
-if(useFirebase){
-votesRef.child('task_'+currentTask).child(userId).set({option:o,name:userName,ts:Date.now()});
-}
+if(!open||cur<0)return;
+if(!name){document.getElementById('nameBg').classList.add('show');return;}
+if(fb)vR.child('t'+cur).child(uid).set({o:o,n:name,ts:Date.now()});
 toast('✅ Голос учтён!');
-document.querySelectorAll('.modal-option').forEach(b=>{
-b.classList.remove('selected');
-if(b.querySelector('.option-text').textContent===o)b.classList.add('selected');
+document.querySelectorAll('.opt').forEach(b=>{
+b.classList.remove('sel');
+if(b.querySelector('span').textContent===o)b.classList.add('sel');
 });
 }
-function updateVotes(tv){
-if(currentTask<0)return;
-const t=TASKS[currentTask];if(!t)return;
-const counts={};const voters=[];
-t.options.forEach(o=>counts[o]=0);
-Object.entries(tv).forEach(([uid,v])=>{
-const opt=typeof v==='object'?v.option:v;
-const name=typeof v==='object'?(v.name||'Аноним'):'Аноним';
-if(counts[opt]!==undefined)counts[opt]++;
-voters.push({name:name,vote:opt});
+function updVotes(tv){
+if(cur<0)return;
+const t=T[cur];if(!t)return;
+const c={};const vs=[];
+t.o.forEach(o=>c[o]=0);
+Object.entries(tv).forEach(([k,v])=>{
+const op=typeof v==='object'?v.o:v;
+const nm=typeof v==='object'?(v.n||'?'):'?';
+if(c[op]!==undefined)c[op]++;
+vs.push({n:nm,v:op});
 });
-const tot=Object.values(counts).reduce((a,b)=>a+b,0);
-document.querySelectorAll('.vote-count').forEach(el=>{el.textContent=counts[el.dataset.option]||0;});
-document.getElementById('votedCount').textContent=tot;
-document.getElementById('votesCount').textContent=tot;
-document.getElementById('votersTotal').textContent=tot;
-const vl=document.getElementById('votersList');
-if(voters.length===0){vl.innerHTML='<div style="color:rgba(255,255,255,0.4);font-size:11px;text-align:center;padding:10px">Пока никто не голосовал</div>';}
-else{vl.innerHTML=voters.map(v=>'<div class="voter-item"><span class="name">'+escapeHtml(v.name)+'</span><span class="vote">'+escapeHtml(v.vote)+'</span></div>').join('');}
-if(!votingOpen&&tot>0){
+const tot=Object.values(c).reduce((a,b)=>a+b,0);
+document.querySelectorAll('.vc').forEach(el=>el.textContent=c[el.dataset.o]||0);
+document.getElementById('vD').textContent=tot;
+document.getElementById('vC').textContent=tot;
+document.getElementById('vT').textContent=tot;
+const vl=document.getElementById('vL');
+if(vs.length===0)vl.innerHTML='<div style="color:rgba(255,255,255,0.4);font-size:11px;text-align:center;padding:10px">Пока никто</div>';
+else vl.innerHTML=vs.map(v=>'<div class="vitem"><span class="nm">'+esc(v.n)+'</span><span class="vt">'+esc(v.v)+'</span></div>').join('');
+if(!open&&tot>0){
 let mx=0,w=null;
-Object.entries(counts).forEach(([o,n])=>{if(n>mx){mx=n;w=o;}});
-document.querySelectorAll('.modal-option').forEach(b=>{
-b.classList.add('disabled');
-const ot=b.querySelector('.option-text').textContent;
-const win=Array.isArray(t.correct)?t.correct.includes(ot):ot===t.correct;
-if(win)b.classList.add('winner');
+Object.entries(c).forEach(([o,n])=>{if(n>mx){mx=n;w=o;}});
+document.querySelectorAll('.opt').forEach(b=>{
+b.classList.add('dis');
+const ot=b.querySelector('span').textContent;
+const win=Array.isArray(t.c)?t.c.includes(ot):ot===t.c;
+if(win)b.classList.add('win');
 });
-document.getElementById('resultTitle').textContent='🏆 Выбор группы: '+w;
-document.getElementById('resultText').textContent=t.explain;
-const le=document.getElementById('resultLaw');
-if(t.law){le.textContent='⚖️ '+t.law;le.style.display='block';}else le.style.display='none';
-document.getElementById('modalResult').classList.add('show');
+document.getElementById('rT').textContent='🏆 Выбор: '+w;
+document.getElementById('rP').textContent=t.e;
+const le=document.getElementById('rL');
+if(t.l){le.textContent='⚖️ '+t.l;le.style.display='block';}else le.style.display='none';
+document.getElementById('mR').classList.add('show');
 }
 }
-function escapeHtml(t){const d=document.createElement('div');d.textContent=t||'';return d.innerHTML;}
-function showFinal(){modalOverlay.classList.remove('show');document.getElementById('finalScreen').classList.add('show');}
+function esc(t){const d=document.createElement('div');d.textContent=t||'';return d.innerHTML;}
 </script>
 </body>
 </html>
