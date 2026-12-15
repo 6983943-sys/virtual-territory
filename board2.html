@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Территория виртуальная — кураторский час</title>
-<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
 <style>
   :root{--bg:#1a1625;--card:#241d33;--card2:#2c2440;--accent:#b388ff;--accent2:#7c4dff;--text:#efeaff;--muted:#9a8fb8;--green:#66e0a3;--red:#ff7b93;--yellow:#ffd166}
   *{box-sizing:border-box;margin:0;padding:0}
@@ -78,6 +77,7 @@
   .debate-sides{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .debate-side{background:var(--card2);border:1px solid transparent;border-radius:12px;padding:14px 10px;font-size:14px;font-weight:600;text-align:center;cursor:not-allowed;opacity:.55;transition:.2s}
   .task-card.in-modal .debate-side{cursor:pointer;opacity:1}
+  .task-card-in-modal .debate-side:hover{border-color:var(--accent)}
   .task-card.in-modal .debate-side:hover{border-color:var(--accent)}
   .debate-side.picked{border-color:var(--accent);background:#3b2f5e}
   /* куратор */
@@ -440,7 +440,7 @@ function renderPhoneTask(area,t){
   if(t.type==="vote")h+=t.opts.map((o,i)=>`<button class="btn ph-opt" data-k="v${i}" style="display:block;width:100%;margin:6px 0">${o}</button>`).join("");
   else if(t.type==="debate")h+=`<button class="btn ph-opt" data-k="dL" style="display:block;width:100%;margin:6px 0">${t.left}</button><button class="btn ph-opt" data-k="dR" style="display:block;width:100%;margin:6px 0">${t.right}</button>`;
   else if(t.type==="tf")h=t.statements.map((st,si)=>`<p style="font-size:13px;margin:10px 0 4px">${st}</p><button class="btn ph-opt small" data-k="tf${si}_1" style="margin-right:6px">✔</button><button class="btn ph-opt small" data-k="tf${si}_0">✘</button>`).join("");
-  else if(t.type==="sort")h='<p class="hint-text">Задание на порядок — обсуждайте устно, куратор отметит результат.</p>';
+  else if(t.type==="sort")h+='<p class="hint-text">Задание на порядок — обсуждайте устно, куратор отметит результат.</p>';
   else if(t.type==="pairs")h='<p class="hint-text">Задание на пары — обсуждайте устно, куратор отметит результат.</p>';
   h+='<div class="ph-tally" style="margin-top:10px"></div>';
   area.innerHTML=h;
