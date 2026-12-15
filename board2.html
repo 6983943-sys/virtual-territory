@@ -1,0 +1,878 @@
+<write_file>
+<path>board2.html</path>
+<content><!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🛡️ Территория виртуальная · Интерактивное голосование</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+--bg: #0a0014;
+--cyan: #00f0ff;
+--pink: #ff3ea5;
+--violet: #a855f7;
+--lime: #b6ff00;
+--orange: #ff9f43;
+--glass: rgba(255, 255, 255, 0.06);
+--glass-border: rgba(255, 255, 255, 0.12);
+}
+html, body { height: 100%; }
+body {
+font-family: 'Manrope', sans-serif;
+background: var(--bg);
+color: #fff;
+overflow: hidden;
+}
+.bg-grid {
+position: fixed; inset: 0;
+background-image:
+linear-gradient(rgba(168, 85, 247, 0.08) 1px, transparent 1px),
+linear-gradient(90deg, rgba(168, 85, 247, 0.08) 1px, transparent 1px);
+background-size: 40px 40px; z-index: 0;
+animation: gridMove 30s linear infinite;
+}
+@keyframes gridMove { from { background-position: 0 0; } to { background-position: 40px 40px; } }
+.bg-glow {
+position: fixed; inset: 0; z-index: 0; pointer-events: none;
+background:
+radial-gradient(ellipse at 20% 20%, rgba(255, 62, 165, 0.15) 0%, transparent 50%),
+radial-gradient(ellipse at 80% 80%, rgba(0, 240, 255, 0.12) 0%, transparent 50%),
+radial-gradient(ellipse at 50% 50%, rgba(168, 85, 247, 0.1) 0%, transparent 70%);
+}
+.app {
+position: relative; z-index: 1;
+display: grid; grid-template-columns: 1fr 360px;
+height: 100vh; gap: 16px; padding: 16px;
+}
+/* ===== ШАПКА ===== */
+.board-panel { display: flex; flex-direction: column; min-height: 0; }
+.board-header {
+display: flex; justify-content: space-between; align-items: center;
+padding: 14px 20px;
+background: linear-gradient(135deg, rgba(168,85,247,0.15), rgba(255,62,165,0.1));
+backdrop-filter: blur(20px);
+border: 1px solid rgba(168,85,247,0.4);
+border-radius: 16px;
+margin-bottom: 14px;
+flex-wrap: wrap; gap: 10px;
+}
+.board-title { display: flex; align-items: center; gap: 12px; }
+.board-title .icon {
+font-size: 28px;
+filter: drop-shadow(0 0 12px var(--pink));
+animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+.board-title h1 {
+font-family: 'Unbounded', sans-serif;
+font-size: 20px; font-weight: 900;
+background: linear-gradient(135deg, var(--cyan), var(--pink), var(--violet));
+-webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+letter-spacing: 1px;
+}
+.board-title .sub {
+font-size: 11px; color: rgba(255,255,255,0.4);
+letter-spacing: 2px; text-transform: uppercase;
+}
+.stats { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.stat-chip {
+padding: 6px 14px;
+background: rgba(0, 240, 255, 0.1);
+border: 1px solid rgba(0, 240, 255, 0.3);
+border-radius: 999px;
+font-size: 12px; font-weight: 700; color: var(--cyan);
+display: flex; align-items: center; gap: 6px;
+}
+.stat-chip.pink { background: rgba(255, 62, 165, 0.1); border-color: rgba(255, 62, 165, 0.3); color: var(--pink); }
+.stat-chip.lime { background: rgba(182, 255, 0, 0.1); border-color: rgba(182, 255, 0, 0.3); color: var(--lime); }
+.stat-chip .dot {
+width: 7px; height: 7px; background: var(--cyan);
+border-radius: 50%; animation: blink 1.5s infinite;
+}
+.stat-chip.pink .dot { background: var(--pink); }
+.stat-chip.lime .dot { background: var(--lime); }
+@keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+/* Кнопки управления */
+.ctrl-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.ctrl-btn {
+padding: 8px 18px;
+background: linear-gradient(135deg, var(--cyan), var(--violet));
+color: #0a0014;
+border: none; border-radius: 999px;
+font-size: 12px; font-weight: 800;
+cursor: pointer;
+transition: all 0.2s;
+font-family: inherit;
+letter-spacing: 1px;
+text-transform: uppercase;
+box-shadow: 0 4px 15px rgba(0,240,255,0.3);
+}
+.ctrl-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,240,255,0.5); }
+.ctrl-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+.ctrl-btn.start { background: linear-gradient(135deg, var(--lime), var(--cyan)); }
+.ctrl-btn.next { background: linear-gradient(135deg, var(--pink), var(--violet)); color: #fff; }
+.ctrl-btn.finish { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); box-shadow: none; }
+/* ===== ДОСКА ===== */
+.board {
+flex: 1; position: relative;
+background:
+radial-gradient(circle at 30% 30%, rgba(168, 85, 247, 0.15) 0%, transparent 40%),
+radial-gradient(circle at 70% 70%, rgba(0, 240, 255, 0.1) 0%, transparent 40%),
+linear-gradient(135deg, #1a0b2e 0%, #0f0520 100%);
+border: 2px solid rgba(168, 85, 247, 0.3);
+border-radius: 20px;
+overflow: hidden;
+box-shadow: inset 0 0 60px rgba(0,0,0,0.5), 0 0 40px rgba(168,85,247,0.2);
+display: flex;
+align-items: center;
+justify-content: center;
+}
+.board::before {
+content: ''; position: absolute; inset: 0;
+background-image: radial-gradient(circle, rgba(255,255,255,0.04) 1px, transparent 1px);
+background-size: 20px 20px; pointer-events: none;
+}
+.board-center {
+text-align: center;
+z-index: 2;
+padding: 40px;
+max-width: 600px;
+}
+.board-center .big-icon {
+font-size: 120px;
+margin-bottom: 30px;
+filter: drop-shadow(0 0 30px rgba(168,85,247,0.5));
+animation: floaty 3s ease-in-out infinite;
+}
+@keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+.board-center h2 {
+font-family: 'Unbounded', sans-serif;
+font-size: 32px; font-weight: 900;
+margin-bottom: 15px;
+background: linear-gradient(135deg, var(--cyan), var(--pink));
+-webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+.board-center h2 .italic { font-style: italic; font-weight: 400; }
+.board-center p {
+font-size: 16px; color: rgba(255,255,255,0.6);
+line-height: 1.6;
+}
+.board-center .status-text {
+font-family: 'Unbounded', sans-serif;
+font-size: 14px;
+letter-spacing: 3px;
+text-transform: uppercase;
+color: var(--lime);
+margin-bottom: 20px;
+}
+/* ===== SIDEBAR ===== */
+.sidebar {
+display: flex; flex-direction: column; gap: 14px;
+overflow-y: auto; padding-right: 4px;
+}
+.sidebar::-webkit-scrollbar { width: 6px; }
+.sidebar::-webkit-scrollbar-thumb { background: rgba(168,85,247,0.3); border-radius: 3px; }
+.panel {
+background: var(--glass);
+backdrop-filter: blur(20px);
+border: 1px solid var(--glass-border);
+border-radius: 16px;
+padding: 18px;
+flex-shrink: 0;
+}
+.panel-title {
+font-family: 'Unbounded', sans-serif;
+font-size: 13px; font-weight: 700;
+color: var(--cyan);
+margin-bottom: 14px;
+display: flex; align-items: center; gap: 8px;
+letter-spacing: 1px; text-transform: uppercase;
+}
+.panel-title .emoji { font-size: 16px; }
+.qr-panel { text-align: center; }
+.qr-box {
+background: #fff; padding: 10px; border-radius: 14px;
+display: inline-block;
+box-shadow: 0 0 30px rgba(0,240,255,0.3);
+margin-bottom: 10px; position: relative;
+}
+.qr-box img { display: block; width: 130px; height: 130px; }
+.qr-box::before {
+content: ''; position: absolute; inset: -3px;
+background: linear-gradient(135deg, var(--cyan), var(--pink), var(--violet));
+border-radius: 16px; z-index: -1; filter: blur(8px); opacity: 0.6;
+}
+.qr-url-input {
+width: 100%; padding: 8px 10px;
+background: rgba(0,0,0,0.3);
+border: 1px solid rgba(255,255,255,0.1);
+border-radius: 8px;
+color: var(--cyan);
+font-size: 10px; font-family: 'Consolas', monospace;
+outline: none; margin-bottom: 8px;
+word-break: break-all;
+}
+.qr-hint { font-size: 10px; color: rgba(255,255,255,0.5); line-height: 1.5; margin-bottom: 10px; }
+.qr-hint b { color: var(--lime); }
+.btn-regen {
+padding: 7px 14px;
+background: rgba(182,255,0,0.15);
+border: 1px solid var(--lime);
+color: var(--lime);
+border-radius: 999px;
+font-size: 11px; font-weight: 700;
+cursor: pointer; transition: all 0.2s;
+font-family: inherit;
+}
+.btn-regen:hover { background: rgba(182,255,0,0.25); transform: translateY(-2px); }
+/* ===== МОДАЛЬНОЕ ОКНО ===== */
+.modal-overlay {
+position: fixed; inset: 0;
+background: rgba(10,0,20,0.92);
+backdrop-filter: blur(10px);
+z-index: 1000;
+display: none;
+align-items: center; justify-content: center;
+padding: 20px;
+}
+.modal-overlay.show { display: flex; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.modal {
+background: linear-gradient(135deg, rgba(26,11,46,0.98), rgba(15,5,32,0.98));
+border: 2px solid rgba(168,85,247,0.5);
+border-radius: 24px;
+padding: 40px;
+max-width: 750px; width: 100%;
+max-height: 90vh; overflow-y: auto;
+box-shadow: 0 0 80px rgba(168,85,247,0.4), 0 0 150px rgba(255,62,165,0.2);
+animation: modalIn 0.5s cubic-bezier(0.34,1.56,0.64,1);
+position: relative;
+}
+@keyframes modalIn {
+from { opacity: 0; transform: scale(0.85) translateY(40px); }
+to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.modal-close {
+position: absolute; top: 15px; right: 20px;
+background: rgba(255,255,255,0.1);
+border: none; color: #fff;
+width: 36px; height: 36px;
+border-radius: 50%;
+font-size: 20px; font-weight: 900;
+cursor: pointer;
+transition: all 0.2s;
+display: flex; align-items: center; justify-content: center;
+}
+.modal-close:hover { background: var(--pink); transform: rotate(90deg); }
+.modal-header { text-align: center; margin-bottom: 30px; }
+.modal-badge {
+display: inline-block;
+padding: 6px 16px;
+background: rgba(0,240,255,0.15);
+border: 1px solid rgba(0,240,255,0.4);
+border-radius: 999px;
+font-size: 11px; font-weight: 700;
+color: var(--cyan);
+letter-spacing: 2px; text-transform: uppercase;
+margin-bottom: 15px;
+}
+.modal-title {
+font-family: 'Unbounded', sans-serif;
+font-size: clamp(24px, 4vw, 32px);
+font-weight: 900;
+background: linear-gradient(135deg, var(--cyan), var(--pink));
+-webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+line-height: 1.2; margin-bottom: 15px;
+}
+.modal-text {
+font-size: 16px; line-height: 1.6;
+color: rgba(255,255,255,0.8);
+max-width: 600px; margin: 0 auto;
+}
+.modal-progress {
+height: 6px;
+background: rgba(255,255,255,0.1);
+border-radius: 999px;
+overflow: hidden;
+margin-bottom: 25px;
+}
+.modal-progress-bar {
+height: 100%;
+background: linear-gradient(90deg, var(--cyan), var(--pink), var(--violet));
+transition: width 0.5s ease;
+border-radius: 999px;
+}
+.modal-options {
+display: flex; flex-direction: column; gap: 12px;
+margin-bottom: 25px;
+}
+.modal-option {
+padding: 18px 24px;
+background: rgba(255,255,255,0.05);
+border: 2px solid rgba(255,255,255,0.1);
+border-radius: 14px;
+cursor: pointer;
+transition: all 0.3s;
+font-size: 15px; font-weight: 600;
+color: #fff;
+text-align: left;
+font-family: inherit;
+display: flex; justify-content: space-between; align-items: center;
+position: relative; overflow: hidden;
+}
+.modal-option::before {
+content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+width: 0;
+background: linear-gradient(90deg, rgba(0,240,255,0.2), transparent);
+transition: width 0.5s ease;
+}
+.modal-option:hover:not(.disabled) {
+background: rgba(0,240,255,0.1);
+border-color: var(--cyan);
+transform: translateX(6px);
+}
+.modal-option.selected {
+background: rgba(0,240,255,0.2);
+border-color: var(--cyan);
+box-shadow: 0 0 25px rgba(0,240,255,0.3);
+}
+.modal-option.winner {
+background: rgba(182,255,0,0.2);
+border-color: var(--lime);
+box-shadow: 0 0 40px rgba(182,255,0,0.4);
+}
+.modal-option.disabled { pointer-events: none; opacity: 0.7; }
+.option-text { flex: 1; z-index: 1; }
+.option-votes {
+display: flex; align-items: center; gap: 8px;
+font-size: 20px; font-weight: 900;
+color: var(--lime);
+z-index: 1;
+}
+.option-votes .star { font-size: 22px; }
+.modal-footer {
+display: flex; justify-content: space-between; align-items: center;
+padding-top: 20px;
+border-top: 1px solid rgba(255,255,255,0.1);
+flex-wrap: wrap; gap: 15px;
+}
+.modal-stats { font-size: 13px; color: rgba(255,255,255,0.6); }
+.modal-stats b { color: var(--cyan); font-size: 18px; }
+.modal-result {
+margin-top: 20px;
+padding: 20px;
+background: rgba(182,255,0,0.1);
+border: 1px solid rgba(182,255,0,0.4);
+border-radius: 14px;
+display: none;
+}
+.modal-result.show { display: block; animation: fadeIn 0.4s ease; }
+.modal-result h4 {
+font-family: 'Unbounded', sans-serif;
+color: var(--lime);
+margin-bottom: 10px;
+font-size: 18px;
+}
+.modal-result p {
+color: rgba(255,255,255,0.85);
+line-height: 1.6;
+font-size: 14px;
+}
+.modal-result .law {
+margin-top: 12px;
+padding: 10px 14px;
+background: rgba(0,0,0,0.3);
+border-left: 3px solid var(--lime);
+font-family: 'Consolas', monospace;
+font-size: 12px;
+color: var(--lime);
+}
+/* ===== ЭКРАН ЗАВЕРШЕНИЯ ===== */
+.final-screen {
+position: fixed; inset: 0;
+background: rgba(10,0,20,0.95);
+backdrop-filter: blur(20px);
+z-index: 2000;
+display: none;
+align-items: center; justify-content: center;
+flex-direction: column;
+text-align: center;
+padding: 40px;
+}
+.final-screen.show { display: flex; }
+.final-icon { font-size: 120px; margin-bottom: 30px; animation: floaty 3s ease-in-out infinite; }
+.final-title {
+font-family: 'Unbounded', sans-serif;
+font-size: clamp(36px, 6vw, 56px);
+font-weight: 900;
+background: linear-gradient(135deg, var(--lime), var(--cyan));
+-webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+margin-bottom: 20px;
+}
+.final-text {
+font-size: 18px; color: rgba(255,255,255,0.8);
+margin-bottom: 40px; max-width: 700px; line-height: 1.6;
+}
+/* ===== TOAST ===== */
+.toast {
+position: fixed; top: 20px; left: 50%;
+transform: translateX(-50%) translateY(-200px);
+background: linear-gradient(135deg, var(--pink), var(--violet));
+color: #fff; padding: 14px 28px;
+border-radius: 999px;
+font-weight: 800; font-size: 14px;
+z-index: 9999;
+box-shadow: 0 10px 40px rgba(255,62,165,0.5);
+transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+display: flex; align-items: center; gap: 10px;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+/* ===== АДАПТИВ ===== */
+@media (max-width: 1000px) {
+body { overflow: auto; }
+.app { grid-template-columns: 1fr; height: auto; min-height: 100vh; }
+.sidebar { order: -1; }
+.board { min-height: 60vh; }
+.board-header { flex-direction: column; align-items: flex-start; }
+.ctrl-btns { width: 100%; justify-content: flex-start; }
+}
+@media (max-width: 600px) {
+.app { padding: 10px; gap: 10px; }
+.board-header { padding: 12px 14px; }
+.board-title h1 { font-size: 16px; }
+.modal { padding: 25px 20px; }
+.modal-title { font-size: 22px; }
+}
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+
+<div class="app">
+<!-- ЛЕВАЯ ЧАСТЬ: ДОСКА + УПРАВЛЕНИЕ -->
+<div class="board-panel">
+<div class="board-header">
+<div class="board-title">
+<span class="icon">🛡️</span>
+<div>
+<h1>ТЕРРИТОРИЯ ВИРТУАЛЬНАЯ</h1>
+<div class="sub">Кураторский час · Live</div>
+</div>
+</div>
+<div class="stats">
+<div class="stat-chip"><span class="dot"></span><span id="onlineCount">1</span> online</div>
+<div class="stat-chip pink">📊 <span id="votesCount">0</span> голосов</div>
+<div class="stat-chip lime">📝 <span id="taskCount">0</span> / <span id="taskTotal">0</span></div>
+</div>
+<div class="ctrl-btns">
+<button class="ctrl-btn start" id="btnStart">▶ Начать</button>
+<button class="ctrl-btn next" id="btnNext" disabled>⏭ Далее</button>
+<button class="ctrl-btn finish" id="btnFinish" disabled>⏹ Завершить</button>
+</div>
+</div>
+
+<div class="board">
+<div class="board-center" id="boardCenter">
+<div class="big-icon">🛡️</div>
+<div class="status-text" id="boardStatus">Ожидание запуска</div>
+<h2>Голосование <span class="italic">готово</span></h2>
+<p>Нажмите <b style="color: var(--lime);">«▶ Начать»</b> в шапке, чтобы запустить первое задание. Студенты увидят модальное окно на своих устройствах.</p>
+</div>
+</div>
+</div>
+
+<!-- ПРАВАЯ ПАНЕЛЬ: QR -->
+<div class="sidebar">
+<div class="panel qr-panel">
+<div class="panel-title"><span class="emoji">📱</span>Присоединиться</div>
+<div class="qr-box"><img src="" alt="QR" id="qrCodeImg"></div>
+<input type="text" class="qr-url-input" id="qrUrlInput" placeholder="Ссылка на GitHub Pages" readonly>
+<div class="qr-hint">Отсканируйте QR-код или откройте ссылку на телефоне</div>
+<button class="btn-regen" id="regenBtn">🔄 Обновить QR</button>
+</div>
+<div class="panel">
+<div class="panel-title"><span class="emoji">📋</span>Инструкция</div>
+<div style="font-size: 12px; color: rgba(255,255,255,0.7); line-height: 1.7;">
+<p style="margin-bottom: 8px;"><b style="color: var(--cyan);">1.</b> Нажмите <b>«▶ Начать»</b></p>
+<p style="margin-bottom: 8px;"><b style="color: var(--cyan);">2.</b> Студенты голосуют на телефонах</p>
+<p style="margin-bottom: 8px;"><b style="color: var(--cyan);">3.</b> Видите результаты в реальном времени</p>
+<p style="margin-bottom: 8px;"><b style="color: var(--cyan);">4.</b> Нажмите <b>«⏭ Далее»</b> для следующего задания</p>
+<p><b style="color: var(--cyan);">5.</b> В конце — <b>«⏹ Завершить»</b></p>
+</div>
+</div>
+</div>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО ЗАДАНИЯ -->
+<div class="modal-overlay" id="modalOverlay">
+<div class="modal" id="modal">
+<button class="modal-close" id="modalClose" style="display:none;">✕</button>
+<div class="modal-header">
+<div class="modal-badge" id="modalBadge">Задание 1</div>
+<h2 class="modal-title" id="modalTitle">Загрузка...</h2>
+<p class="modal-text" id="modalText"></p>
+</div>
+<div class="modal-progress">
+<div class="modal-progress-bar" id="modalProgress" style="width: 0%;"></div>
+</div>
+<div class="modal-options" id="modalOptions"></div>
+<div class="modal-result" id="modalResult">
+<h4 id="resultTitle">🏆 Выбор группы</h4>
+<p id="resultText"></p>
+<div class="law" id="resultLaw" style="display:none;"></div>
+</div>
+<div class="modal-footer">
+<div class="modal-stats">
+Проголосовало: <b id="votedCount">0</b>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ЭКРАН ЗАВЕРШЕНИЯ -->
+<div class="final-screen" id="finalScreen">
+<div class="final-icon">🏆</div>
+<h1 class="final-title">Голосование завершено!</h1>
+<p class="final-text">Все задания выполнены. Группа прошла путь от незнания к осознанной цифровой ответственности. Обсудите результаты с куратором.</p>
+<button class="ctrl-btn start" onclick="location.reload()">🔄 Начать заново</button>
+</div>
+
+<div class="toast" id="toast"><span id="toastText"></span></div>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<script>
+// ===== КОНФИГУРАЦИЯ FIREBASE =====
+const firebaseConfig = {
+apiKey: "AIzaSyB1LjFlueYVdN9iIck8UuGEatWf3GewgeA",
+authDomain: "umniki-board.firebaseapp.com",
+databaseURL: "https://umniki-board-default-rtdb.europe-west1.firebasedatabase.app",
+projectId: "umniki-board",
+storageBucket: "umniki-board.firebasestorage.app",
+messagingSenderId: "291878848891",
+appId: "1:291878848891:web:b8afc09c7add4d3f52d5de"
+};
+
+// ===== ЗАДАНИЯ =====
+const TASKS = [
+// КВИЗ
+{ type: 'quiz', badge: 'Квиз · Правда или миф', title: 'Искусственный интеллект умеет чувствовать эмоции',
+options: ['ПРАВДА', 'МИФ'], correct: 'МИФ',
+explain: 'ИИ имитирует понимание эмоций, но не испытывает их. Он считает вероятности, а не чувствует.' },
+{ type: 'quiz', badge: 'Квиз · Правда или миф', title: 'Алгоритм соцсетей может влиять на ваше настроение',
+options: ['ПРАВДА', 'МИФ'], correct: 'ПРАВДА',
+explain: 'Исследования подтверждают: контент, подобранный алгоритмом, меняет эмоциональное состояние за 15 минут.' },
+{ type: 'quiz', badge: 'Квиз · Правда или миф', title: 'Дипфейк можно отличить от реального видео невооружённым глазом',
+options: ['ПРАВДА', 'МИФ'], correct: 'МИФ',
+explain: 'Современные дипфейки неотличимы для 70% людей без специальной проверки.' },
+{ type: 'quiz', badge: 'Квиз · Правда или миф', title: 'Если вы удалили переписку, она исчезла навсегда',
+options: ['ПРАВДА', 'МИФ'], correct: 'МИФ',
+explain: 'Данные хранятся на серверах, в бэкапах, у собеседника. «Удалено» ≠ «не существует».' },
+{ type: 'quiz', badge: 'Квиз · Правда или миф', title: 'Нейросеть может написать дипломную работу',
+options: ['ПРАВДА', 'МИФ'], correct: 'ПРАВДА',
+explain: 'Но она не несёт ответственности за фактические ошибки и плагиат. Ответственность — на авторе.' },
+{ type: 'quiz', badge: 'Квиз · Правда или миф', title: 'Голос человека можно клонировать по 3 секундам записи',
+options: ['ПРАВДА', 'МИФ'], correct: 'ПРАВДА',
+explain: 'Технологии вроде ElevenLabs клонируют голос по короткому фрагменту.' },
+{ type: 'quiz', badge: 'Квиз · Правда или миф', title: 'Если фото выложено в соцсеть, его нельзя полностью удалить',
+options: ['ПРАВДА', 'МИФ'], correct: 'ПРАВДА',
+explain: 'Скриншоты, кэш, репосты, архивы — след остаётся навсегда.' },
+{ type: 'quiz', badge: 'Квиз · Правда или миф', title: 'ИИ может заменить портного или дизайнера',
+options: ['ПРАВДА', 'МИФ'], correct: 'МИФ',
+explain: 'ИИ генерирует эскизы, но не шьёт, не подбирает ткань под фигуру, не чувствует моду.' },
+// СИТУАЦИИ
+{ type: 'situation', badge: 'Ситуация · Дипфейк друга',
+title: 'В группе колледжа выложили видео, где студентка Алина говорит оскорбления преподавателю. Алина этого не делала. Что делать?',
+options: ['Удалить видео и молчать', 'Записать опровергающее видео', 'Обратиться к куратору', 'Найти автора и наказать'],
+correct: ['Записать опровергающее видео', 'Обратиться к куратору'],
+explain: 'Удаление — не решение. Наказание автора — не ваша задача. Главное — зафиксировать факт и обратиться к взрослым.',
+law: 'ст. 178, 179, 189 УК РБ; Закон РБ № 99-З «О защите персональных данных»' },
+{ type: 'situation', badge: 'Ситуация · ИИ нарисовал — я сшила',
+title: 'Студентка использовала нейросеть для эскиза платья, доработала и сшила. На конкурсе указала: «Мой дизайн». Честно ли это?',
+options: ['Да, она вложила труд', 'Нет, автор — нейросеть', 'Нужно указать, что использован ИИ'],
+correct: ['Нужно указать, что использован ИИ'],
+explain: 'Честность — часть бренда. Укажите: «Эскиз создан с помощью нейросети, доработан и реализован автором».',
+law: 'Постановление Совмина РБ № 149 от 15.03.2021 — Концепция развития ИИ в РБ' },
+{ type: 'situation', badge: 'Ситуация · Группа-ловушка',
+title: 'Незнакомец предлагает подписаться на группу с фото студентов колледжа без разрешения. Что делать?',
+options: ['Подписаться и посмотреть', 'Сообщить куратору', 'Написать в поддержку соцсети', 'Проигнорировать'],
+correct: ['Сообщить куратору', 'Написать в поддержку соцсети'],
+explain: 'Это может быть канал для травли или экстремизма. Реальные фото без согласия — нарушение закона.',
+law: 'ст. 130 УК РБ, ст. 10.3 КоАП РБ; Закон РБ № 455-З, Указ Президента № 60' },
+{ type: 'situation', badge: 'Ситуация · ИИ-помощник для учёбы',
+title: 'Студент использует ChatGPT для сочинения, копирует текст, меняет несколько слов и сдаёт. Это обман?',
+options: ['Нет, это инструмент', 'Да, это плагиат', 'Зависит от честности перед преподавателем'],
+correct: ['Зависит от честности перед преподавателем'],
+explain: 'ИИ — инструмент. Если сдаёте машинный текст как свой — это обман. Используйте ИИ этично.',
+law: 'Кодекс РБ об образовании, ст. 39' },
+// ДИПФЕЙК
+{ type: 'deepfake', badge: 'Дипфейк или правда?', title: 'Фото студента в аудитории',
+options: ['Реальное', 'Сгенерировано ИИ'], correct: 'Реальное',
+explain: 'Признак: естественный свет, детали фона.' },
+{ type: 'deepfake', badge: 'Дипфейк или правда?', title: 'Фото знаменитости в несуществующем месте',
+options: ['Реальное', 'Сгенерировано ИИ'], correct: 'Сгенерировано ИИ',
+explain: 'Признак: странные тени, лишние пальцы, нечитаемые надписи.' },
+{ type: 'deepfake', badge: 'Дипфейк или правда?', title: 'Скриншот переписки',
+options: ['Реальное', 'Сгенерировано ИИ'], correct: 'Реальное',
+explain: 'Признак: стандартный интерфейс мессенджера.' },
+{ type: 'deepfake', badge: 'Дипфейк или правда?', title: 'Портрет человека, которого не существует',
+options: ['Реальное', 'Сгенерировано ИИ'], correct: 'Сгенерировано ИИ',
+explain: 'Признак: слишком идеальная кожа, симметрия.' },
+{ type: 'deepfake', badge: 'Дипфейк или правда?', title: 'Фото платья из реального показа',
+options: ['Реальное', 'Сгенерировано ИИ'], correct: 'Реальное',
+explain: 'Признак: ткань, складки, модель.' },
+{ type: 'deepfake', badge: 'Дипфейк или правда?', title: 'Фото платья, которого нет в коллекции',
+options: ['Реальное', 'Сгенерировано ИИ'], correct: 'Сгенерировано ИИ',
+explain: 'Признак: невозможные складки, странный крой, размытые детали.' }
+];
+
+// ===== СОСТОЯНИЕ =====
+let currentTask = -1;
+let votingOpen = false;
+let myVote = null;
+let userId = localStorage.getItem('voting_user_id');
+if (!userId) { userId = 'user_' + Math.random().toString(36).substr(2, 9); localStorage.setItem('voting_user_id', userId); }
+
+// Firebase
+let useFirebase = false, db = null, sessionRef = null, votesRef = null, presenceRef = null;
+try {
+if (typeof firebase !== 'undefined') {
+firebase.initializeApp(firebaseConfig);
+db = firebase.database();
+sessionRef = db.ref('voting_session');
+votesRef = db.ref('votes');
+presenceRef = db.ref('presence');
+useFirebase = true;
+}
+} catch(e) { console.warn('Firebase недоступен:', e); }
+
+// ===== ЭЛЕМЕНТЫ =====
+const modalOverlay = document.getElementById('modalOverlay');
+const toast = document.getElementById('toast');
+const btnStart = document.getElementById('btnStart');
+const btnNext = document.getElementById('btnNext');
+const btnFinish = document.getElementById('btnFinish');
+
+// ===== TOAST =====
+function showToast(text) {
+document.getElementById('toastText').textContent = text;
+toast.classList.add('show');
+setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+// ===== QR-КОД =====
+function updateQR() {
+const url = document.getElementById('qrUrlInput').value.trim() || window.location.href;
+if (url && url.startsWith('http')) {
+document.getElementById('qrCodeImg').src = 'https://api.qrserver.com/v1/create-qr-code/?size=130x130&margin=8&data=' + encodeURIComponent(url);
+} else {
+document.getElementById('qrCodeImg').src = 'https://api.qrserver.com/v1/create-qr-code/?size=130x130&margin=8&data=' + encodeURIComponent('https://github.com');
+}
+}
+const savedUrl = localStorage.getItem('board_public_url');
+if (savedUrl) document.getElementById('qrUrlInput').value = savedUrl;
+if (window.location.href.startsWith('http')) document.getElementById('qrUrlInput').value = window.location.href;
+updateQR();
+document.getElementById('regenBtn').addEventListener('click', () => {
+const url = document.getElementById('qrUrlInput').value.trim();
+if (url && url.startsWith('http')) {
+localStorage.setItem('board_public_url', url);
+showToast('✅ QR обновлён!');
+} else { showToast('⚠️ Введите ссылку https://...'); }
+updateQR();
+});
+
+// ===== ПРИСУТСТВИЕ =====
+if (useFirebase) {
+const userRef = presenceRef.child(userId);
+userRef.set({ online: true, lastSeen: Date.now() });
+userRef.onDisconnect().remove();
+setInterval(() => userRef.update({ lastSeen: Date.now() }), 10000);
+presenceRef.on('value', (snapshot) => {
+const users = snapshot.val() || {};
+const now = Date.now();
+const online = Object.values(users).filter(u => now - u.lastSeen < 30000).length;
+document.getElementById('onlineCount').textContent = Math.max(1, online);
+});
+}
+
+// ===== КНОПКИ УПРАВЛЕНИЯ =====
+btnStart.addEventListener('click', () => {
+if (useFirebase) {
+sessionRef.set({ currentTask: 0, votingOpen: true, started: true });
+} else {
+currentTask = 0;
+votingOpen = true;
+showTask(0);
+updateButtons();
+}
+showToast('🚀 Голосование начато!');
+});
+
+btnNext.addEventListener('click', () => {
+if (currentTask < TASKS.length - 1) {
+if (useFirebase) sessionRef.update({ currentTask: currentTask + 1, votingOpen: true });
+else { currentTask++; votingOpen = true; myVote = null; showTask(currentTask); updateButtons(); }
+} else {
+if (useFirebase) sessionRef.update({ currentTask: TASKS.length, votingOpen: false });
+else { currentTask = TASKS.length; votingOpen = false; showFinal(); }
+}
+});
+
+btnFinish.addEventListener('click', () => {
+if (useFirebase) sessionRef.update({ currentTask: TASKS.length, votingOpen: false });
+else { currentTask = TASKS.length; votingOpen = false; showFinal(); }
+});
+
+function updateButtons() {
+if (currentTask < 0) {
+btnStart.disabled = false; btnNext.disabled = true; btnFinish.disabled = true;
+} else if (currentTask < TASKS.length) {
+btnStart.disabled = true; btnNext.disabled = !votingOpen; btnFinish.disabled = false;
+} else {
+btnStart.disabled = true; btnNext.disabled = true; btnFinish.disabled = true;
+}
+}
+
+// ===== ПОДПИСКА НА СЕССИЮ (Firebase) =====
+if (useFirebase) {
+sessionRef.on('value', (snapshot) => {
+const data = snapshot.val();
+if (!data || !data.started) {
+// Ждём старта
+document.getElementById('boardStatus').textContent = 'Ожидание запуска';
+document.querySelector('.board-center h2').innerHTML = 'Голосование <span class="italic">готово</span>';
+return;
+}
+const newTask = data.currentTask ?? -1;
+const newOpen = data.votingOpen ?? true;
+if (newTask !== currentTask || newOpen !== votingOpen) {
+currentTask = newTask;
+votingOpen = newOpen;
+myVote = null;
+if (currentTask >= 0 && currentTask < TASKS.length) {
+showTask(currentTask);
+} else if (currentTask >= TASKS.length) {
+modalOverlay.classList.remove('show');
+showFinal();
+}
+updateButtons();
+}
+});
+votesRef.on('value', (snapshot) => {
+const allVotes = snapshot.val() || {};
+const taskVotes = allVotes['task_' + currentTask] || {};
+updateVoteCounts(taskVotes);
+document.getElementById('votesCount').textContent = Object.keys(taskVotes).length;
+});
+}
+
+// ===== ПОКАЗ ЗАДАНИЯ =====
+function showTask(taskIdx) {
+const task = TASKS[taskIdx];
+if (!task) return;
+document.getElementById('modalBadge').textContent = task.badge;
+document.getElementById('modalTitle').textContent = task.title;
+document.getElementById('modalText').textContent = task.explain || '';
+document.getElementById('taskCount').textContent = taskIdx + 1;
+document.getElementById('taskTotal').textContent = TASKS.length;
+document.getElementById('boardStatus').textContent = `Задание ${taskIdx + 1} из ${TASKS.length}`;
+document.querySelector('.board-center h2').innerHTML = task.title.length > 50 ? task.title.substring(0, 50) + '...' : task.title;
+document.querySelector('.board-center p').textContent = 'Голосование идёт...';
+const optionsDiv = document.getElementById('modalOptions');
+optionsDiv.innerHTML = '';
+task.options.forEach((opt, i) => {
+const btn = document.createElement('button');
+btn.className = 'modal-option';
+btn.innerHTML = `<span class="option-text">${opt}</span><span class="option-votes"><span class="star">⭐</span><span class="vote-count" data-option="${opt}">0</span></span>`;
+btn.addEventListener('click', () => castVote(opt));
+optionsDiv.appendChild(btn);
+});
+document.getElementById('modalResult').classList.remove('show');
+document.getElementById('modalClose').style.display = 'none';
+modalOverlay.classList.add('show');
+document.getElementById('modalProgress').style.width = ((taskIdx + 1) / TASKS.length * 100) + '%';
+}
+
+// ===== ГОЛОСОВАНИЕ =====
+function castVote(option) {
+if (!votingOpen || currentTask < 0) return;
+myVote = option;
+if (useFirebase) {
+votesRef.child('task_' + currentTask).child(userId).set(option);
+} else {
+// Локальное хранение
+const key = 'vote_task_' + currentTask + '_' + userId;
+localStorage.setItem(key, option);
+}
+showToast('✅ Голос учтён!');
+document.querySelectorAll('.modal-option').forEach(btn => {
+btn.classList.remove('selected');
+if (btn.querySelector('.option-text').textContent === option) btn.classList.add('selected');
+});
+}
+
+// ===== ОБНОВЛЕНИЕ СЧЁТЧИКОВ =====
+function updateVoteCounts(taskVotes) {
+if (currentTask < 0) return;
+const task = TASKS[currentTask];
+if (!task) return;
+const counts = {};
+task.options.forEach(opt => counts[opt] = 0);
+Object.values(taskVotes).forEach(vote => { if (counts[vote] !== undefined) counts[vote]++; });
+const total = Object.values(counts).reduce((a, b) => a + b, 0);
+document.querySelectorAll('.option-votes .vote-count').forEach(el => {
+const option = el.dataset.option;
+el.textContent = counts[option] || 0;
+});
+document.getElementById('votedCount').textContent = total;
+if (!votingOpen && total > 0) {
+let maxVotes = 0, winner = null;
+Object.entries(counts).forEach(([opt, count]) => { if (count > maxVotes) { maxVotes = count; winner = opt; } });
+document.querySelectorAll('.modal-option').forEach(btn => {
+btn.classList.add('disabled');
+const optText = btn.querySelector('.option-text').textContent;
+let isWinner = false;
+if (Array.isArray(task.correct)) isWinner = task.correct.includes(optText);
+else isWinner = (optText === task.correct);
+if (isWinner) btn.classList.add('winner');
+});
+document.getElementById('resultTitle').textContent = '🏆 Выбор группы: ' + winner;
+document.getElementById('resultText').textContent = task.explain;
+const lawEl = document.getElementById('resultLaw');
+if (task.law) { lawEl.textContent = '⚖️ ' + task.law; lawEl.style.display = 'block'; }
+else lawEl.style.display = 'none';
+document.getElementById('modalResult').classList.add('show');
+document.getElementById('modalClose').style.display = 'flex';
+document.getElementById('boardStatus').textContent = 'Голосование завершено';
+document.querySelector('.board-center p').textContent = 'Победитель: ' + winner;
+}
+}
+
+// ===== ЗАВЕРШЕНИЕ =====
+function showFinal() {
+modalOverlay.classList.remove('show');
+document.getElementById('finalScreen').classList.add('show');
+document.getElementById('boardStatus').textContent = 'Завершено';
+document.querySelector('.board-center h2').innerHTML = 'Голосование <span class="italic">завершено</span>';
+document.querySelector('.board-center p').textContent = 'Все задания выполнены.';
+}
+
+// ===== ЗАКРЫТИЕ МОДАЛКИ =====
+document.getElementById('modalClose').addEventListener('click', () => {
+modalOverlay.classList.remove('show');
+});
+
+// ===== ИНИЦИАЛИЗАЦИЯ =====
+document.getElementById('taskTotal').textContent = TASKS.length;
+updateButtons();
+</script>
+</body>
+</html>
+</content>
+</write_file>
