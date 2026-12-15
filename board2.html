@@ -24,37 +24,42 @@ body{font-family:'Manrope',sans-serif;background:#0a0014;color:#fff;min-height:1
 .main{display:grid;grid-template-columns:1fr 280px;gap:14px;padding:14px;min-height:calc(100vh - 70px)}
 .board{background:linear-gradient(135deg,#1a0b2e,#0f0520);border:2px solid rgba(168,85,247,0.3);border-radius:18px;padding:18px;overflow-y:auto}
 .board-title{font-family:'Unbounded',sans-serif;font-size:14px;color:#00f0ff;text-align:center;margin-bottom:14px;letter-spacing:2px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.sec-h{font-family:'Unbounded',sans-serif;font-size:12px;letter-spacing:2px;text-transform:uppercase;margin:18px 0 8px;display:flex;align-items:center;gap:8px}
+.sec-h:first-of-type{margin-top:4px}
+.sec-h::after{content:'';flex:1;height:1px;background:rgba(255,255,255,0.15)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .card{background:rgba(255,255,255,0.04);border:2px solid rgba(168,85,247,0.3);border-radius:12px;padding:12px;cursor:pointer;text-align:center;transition:all 0.3s}
 .card:hover{transform:translateY(-3px);border-color:#00f0ff;box-shadow:0 0 20px rgba(0,240,255,0.3)}
 .card.active{background:rgba(0,240,255,0.1);border-color:#00f0ff}
 .card.done{background:rgba(182,255,0,0.08);border-color:#b6ff00}
-.card .n{font-family:'Unbounded',sans-serif;font-size:22px;font-weight:900;color:#00f0ff}
-.card .t{font-size:9px;color:rgba(255,255,255,0.5);text-transform:uppercase;margin-top:4px}
+.card .i{font-size:24px}
+.card .t{font-size:10px;color:rgba(255,255,255,0.7);text-transform:uppercase;margin-top:4px;letter-spacing:1px;font-weight:700}
 .sidebar{display:flex;flex-direction:column;gap:12px}
 .panel{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:14px}
 .panel h3{font-family:'Unbounded',sans-serif;font-size:11px;color:#00f0ff;margin-bottom:10px;letter-spacing:1px}
 .qr-box{background:#fff;padding:8px;border-radius:12px;display:inline-block}
 .qr-box img{width:110px;height:110px;display:block}
 .vlist{max-height:200px;overflow-y:auto;font-size:12px}
-.vitem{padding:5px 8px;background:rgba(0,240,255,0.08);border-radius:8px;margin-bottom:3px;display:flex;justify-content:space-between}
+.vitem{padding:5px 8px;background:rgba(0,240,255,0.08);border-radius:8px;margin-bottom:3px;display:flex;justify-content:space-between;gap:8px}
 .vitem .nm{color:#00f0ff;font-weight:700}
-.vitem .vt{color:#b6ff00;font-weight:800;font-size:11px}
+.vitem .vt{color:#b6ff00;font-weight:800;font-size:11px;text-align:right}
 .modal-bg{position:fixed;inset:0;background:rgba(10,0,20,0.92);backdrop-filter:blur(10px);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px}
 .modal-bg.show{display:flex}
 .modal{background:linear-gradient(135deg,#1a0b2e,#0f0520);border:2px solid rgba(168,85,247,0.5);border-radius:22px;padding:30px;max-width:680px;width:100%;max-height:85vh;overflow-y:auto}
-.modal h2{font-family:'Unbounded',sans-serif;font-size:24px;background:linear-gradient(135deg,#00f0ff,#ff3ea5);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-align:center;margin-bottom:20px}
+.modal h2{font-family:'Unbounded',sans-serif;font-size:20px;background:linear-gradient(135deg,#00f0ff,#ff3ea5);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-align:center;margin-bottom:20px;line-height:1.4}
+.kb{font-size:12px;color:rgba(255,255,255,0.6);text-align:center;margin:-12px 0 16px}
 .opts{display:flex;flex-direction:column;gap:9px;margin-bottom:18px}
-.opt{padding:14px 20px;background:rgba(255,255,255,0.05);border:2px solid rgba(255,255,255,0.1);border-radius:12px;cursor:pointer;font-size:14px;font-weight:600;color:#fff;text-align:left;font-family:inherit;display:flex;justify-content:space-between;align-items:center}
+.opt{padding:14px 20px;background:rgba(255,255,255,0.05);border:2px solid rgba(255,255,255,0.1);border-radius:12px;cursor:pointer;font-size:14px;font-weight:600;color:#fff;text-align:left;font-family:inherit;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .opt:hover{background:rgba(0,240,255,0.1);border-color:#00f0ff}
 .opt.sel{background:rgba(0,240,255,0.2);border-color:#00f0ff}
 .opt.win{background:rgba(182,255,0,0.2);border-color:#b6ff00}
-.opt.dis{pointer-events:none;opacity:0.7}
-.ov{font-size:18px;font-weight:900;color:#b6ff00}
+.opt.dis{pointer-events:none;opacity:0.85}
+.ov{font-size:18px;font-weight:900;color:#b6ff00;white-space:nowrap}
 .res{margin-top:12px;padding:16px;background:rgba(182,255,0,0.1);border:1px solid rgba(182,255,0,0.4);border-radius:12px;display:none}
 .res.show{display:block}
-.res h4{font-family:'Unbounded',sans-serif;color:#b6ff00;margin-bottom:8px}
+.res h4{font-family:'Unbounded',sans-serif;color:#b6ff00;margin-bottom:8px;font-size:15px}
 .res p{color:rgba(255,255,255,0.85);font-size:13px;line-height:1.6}
+.res .stat{margin-top:10px;font-size:12px;color:rgba(255,255,255,0.6)}
 .name-bg{position:fixed;inset:0;background:rgba(10,0,20,0.95);backdrop-filter:blur(20px);z-index:2000;display:none;align-items:center;justify-content:center;flex-direction:column;padding:30px}
 .name-bg.show{display:flex}
 .name-bg h2{font-family:'Unbounded',sans-serif;font-size:28px;background:linear-gradient(135deg,#b6ff00,#00f0ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:15px}
@@ -65,12 +70,48 @@ body{font-family:'Manrope',sans-serif;background:#0a0014;color:#fff;min-height:1
 .badge.show{display:block}
 .toast{position:fixed;top:15px;left:50%;transform:translateX(-50%) translateY(-200px);background:linear-gradient(135deg,#ff3ea5,#a855f7);color:#fff;padding:12px 24px;border-radius:999px;font-weight:800;font-size:13px;z-index:9999;transition:transform 0.4s}
 .toast.show{transform:translateX(-50%) translateY(0)}
-@media(max-width:900px){.main{grid-template-columns:1fr}.sidebar{order:-1}}
+.tf-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:18px}
+.tf-cell{background:rgba(255,255,255,0.05);border:2px solid rgba(255,255,255,0.12);border-radius:12px;padding:12px;display:flex;align-items:center;gap:10px}
+.tf-txt{font-size:13px;font-weight:600;line-height:1.4;flex:1}
+.tf-btns{display:flex;gap:6px;flex-shrink:0}
+.tf-b{width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,0.25);background:rgba(255,255,255,0.06);color:#fff;font-size:18px;cursor:pointer;font-family:inherit}
+.tf-b:hover{border-color:#00f0ff}
+.tf-cell.ok-t{border-color:#b6ff00;background:rgba(182,255,0,0.12)}
+.tf-cell.ok-f{border-color:#ff3ea5;background:rgba(255,62,165,0.12)}
+.tf-cell.bad{border-color:#ef4444;background:rgba(239,68,68,0.15);animation:shake 0.4s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.sort-list{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
+.sort-item{display:flex;align-items:center;gap:10px;padding:12px 14px;background:rgba(255,255,255,0.05);border:2px solid rgba(255,255,255,0.12);border-radius:12px;font-size:13px;font-weight:600}
+.sort-item.correct{border-color:#b6ff00;background:rgba(182,255,0,0.1)}
+.sort-pos{font-family:'Unbounded',sans-serif;font-size:16px;color:#00f0ff;width:24px;text-align:center;flex-shrink:0}
+.sort-ar{display:flex;flex-direction:column;gap:3px;flex-shrink:0}
+.sort-b{width:32px;height:24px;border-radius:8px;border:1px solid rgba(255,255,255,0.25);background:rgba(255,255,255,0.08);color:#fff;font-size:11px;cursor:pointer;font-family:inherit;line-height:1}
+.sort-b:hover{border-color:#00f0ff}
+.sort-b:disabled{opacity:0.25;cursor:not-allowed}
+.match-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.mcol{display:flex;flex-direction:column;gap:8px}
+.mcol-t{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.5);text-align:center;font-weight:800}
+.mitem{padding:12px;background:rgba(255,255,255,0.05);border:2px solid rgba(255,255,255,0.12);border-radius:12px;cursor:pointer;font-size:13px;font-weight:600;text-align:center;font-family:inherit;color:#fff;transition:all 0.2s}
+.mitem:hover{border-color:#00f0ff}
+.mitem.selu{border-color:#00f0ff;background:rgba(0,240,255,0.18)}
+.mitem.pair-ok{border-color:#b6ff00;background:rgba(182,255,0,0.15);color:#b6ff00;pointer-events:none}
+.mitem.wrong{animation:shake 0.4s}
+.type-row{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.type-opt{flex:1;min-width:140px;padding:14px;border-radius:12px;border:2px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.05);color:#fff;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;text-align:center}
+.type-opt:hover{border-color:#00f0ff}
+.type-opt.sel{background:rgba(0,240,255,0.2);border-color:#00f0ff}
+.type-opt.win{background:rgba(182,255,0,0.2);border-color:#b6ff00;color:#b6ff00}
+.type-opt.lost{background:rgba(255,62,165,0.15);border-color:#ff3ea5;color:#ff3ea5}
+.type-opt.dis{pointer-events:none;opacity:0.85}
+.type-bar{height:28px;border-radius:999px;overflow:hidden;display:flex;background:rgba(255,255,255,0.06);margin-bottom:18px;border:1px solid rgba(255,255,255,0.15)}
+.type-bar .segA{background:linear-gradient(90deg,#00f0ff,#a855f7);height:100%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#0a0014;min-width:0;transition:width 0.5s;overflow:hidden}
+.type-bar .segB{background:linear-gradient(90deg,#ff3ea5,#b6ff00);height:100%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#0a0014;min-width:0;transition:width 0.5s;overflow:hidden}
+@media(max-width:900px){.main{grid-template-columns:1fr}.sidebar{order:-1}.match-cols{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div class="header">
-<div style="cursor:pointer" id="hdr"><h1>🛡️ ТЕРРИТОРИЯ ВИРТУАЛЬНАЯ</h1><div class="sub">Двойной клик → пароль куратора</div></div>
+<div style="cursor:pointer" id="hdr"><h1>🛡️ ТЕРРИТОРИЯ ВИРТУАЛЬНАЯ</h1><div class="sub">Интерактивная игра</div></div>
 <div class="stats">
 <div class="chip">👥 <span id="onC">1</span></div>
 <div class="chip pink">📊 <span id="vC">0</span></div>
@@ -79,14 +120,14 @@ body{font-family:'Manrope',sans-serif;background:#0a0014;color:#fff;min-height:1
 <div class="btns">
 <button class="btn green" id="bS">▶ Начать</button>
 <button class="btn purple" id="bN" disabled>⏭ Далее</button>
-<button class="btn gray" id="bF" disabled>⏹ Завершить</button>
+<button class="btn gray" id="bF" disabled>⏹ Выйти из раздела</button>
 <button class="btn gray" id="bR">🔄 Сброс</button>
 </div>
 </div>
 <div class="main">
 <div class="board">
-<div class="board-title">🎯 Все раунды · кликните для запуска</div>
-<div class="grid" id="grid"></div>
+<div class="board-title">🎯 Разделы · кликните для запуска</div>
+<div id="grid"></div>
 </div>
 <div class="sidebar">
 <div class="panel" style="text-align:center">
@@ -95,23 +136,23 @@ body{font-family:'Manrope',sans-serif;background:#0a0014;color:#fff;min-height:1
 <div style="font-size:10px;color:rgba(255,255,255,0.5);margin-top:6px">Отсканируйте телефоном</div>
 </div>
 <div class="panel">
-<h3>👥 Проголосовали (<span id="vT">0</span>)</h3>
+<h3>👥 Активность (<span id="vT">0</span>)</h3>
 <div class="vlist" id="vL"><div style="color:rgba(255,255,255,0.4);font-size:11px;text-align:center;padding:10px">Пока никто</div></div>
 </div>
 <div class="panel">
 <h3>📋 Как играть</h3>
 <div style="font-size:11px;color:rgba(255,255,255,0.7);line-height:1.6">
-<p>🔐 Двойной клик по заголовку → 0000</p>
-<p>👆 Клик по раунду → задание у всех</p>
-<p>📱 Студенты голосуют</p>
-<p>👥 Справа видно кто проголосовал</p>
+<p>🔐 Управление куратора открывается по двойному клику на заголовок</p>
+<p>👆 Куратор открывает задание — оно появляется у всех</p>
+<p>📱 Студенты выполняют задание на своих устройствах</p>
+<p>➡️ Переход к следующему заданию — только кнопкой «Далее» у куратора</p>
 </div>
 </div>
 </div>
 </div>
 <div class="name-bg" id="nameBg">
 <h2>👋 Привет!</h2>
-<p style="color:rgba(255,255,255,0.7);margin-bottom:15px">Введите имя для голосования</p>
+<p style="color:rgba(255,255,255,0.7);margin-bottom:15px">Введите имя для участия</p>
 <input id="nameIn" placeholder="Ваше имя" maxlength="20">
 <button id="nameBtn">Войти</button>
 </div>
@@ -119,9 +160,10 @@ body{font-family:'Manrope',sans-serif;background:#0a0014;color:#fff;min-height:1
 <div class="modal">
 <div style="text-align:center;margin-bottom:10px"><span id="mB" style="display:inline-block;padding:5px 14px;background:rgba(0,240,255,0.15);border:1px solid rgba(0,240,255,0.4);border-radius:999px;font-size:10px;font-weight:700;color:#00f0ff;letter-spacing:2px"></span></div>
 <h2 id="mT"></h2>
-<div class="opts" id="mO"></div>
-<div class="res" id="mR"><h4 id="rT"></h4><p id="rP"></p><div id="rL" style="margin-top:10px;padding:8px 12px;background:rgba(0,0,0,0.3);border-left:3px solid #b6ff00;font-family:monospace;font-size:11px;color:#b6ff00;display:none"></div></div>
-<div style="font-size:12px;color:rgba(255,255,255,0.6);margin-top:10px">Проголосовало: <b id="vD" style="color:#00f0ff">0</b></div>
+<div class="kb" id="mK"></div>
+<div id="mA"></div>
+<div class="res" id="mR"><h4 id="rT"></h4><p id="rP"></p><div id="rL" style="margin-top:10px;padding:8px 12px;background:rgba(0,0,0,0.3);border-left:3px solid #b6ff00;font-family:monospace;font-size:11px;color:#b6ff00;display:none"></div><div class="stat" id="rS"></div></div>
+<div style="font-size:12px;color:rgba(255,255,255,0.6);margin-top:10px">Ответили: <b id="vD" style="color:#00f0ff">0</b></div>
 </div>
 </div>
 <div class="badge" id="kBadge">👨‍🏫 Куратор</div>
@@ -131,44 +173,78 @@ body{font-family:'Manrope',sans-serif;background:#0a0014;color:#fff;min-height:1
 <script>
 const FC={apiKey:"AIzaSyB1LjFlueYVdN9iIck8UuGEatWf3GewgeA",authDomain:"umniki-board.firebaseapp.com",databaseURL:"https://umniki-board-default-rtdb.europe-west1.firebasedatabase.app",projectId:"umniki-board",storageBucket:"umniki-board.firebasestorage.app",messagingSenderId:"291878848891",appId:"1:291878848891:web:b8afc09c7add4d3f52d5de"};
 const PW='0000';
-const T=[
-{b:'Квиз',t:'ИИ умеет чувствовать эмоции',o:['ПРАВДА','МИФ'],c:'МИФ',e:'ИИ имитирует эмоции, но не чувствует их.'},
-{b:'Квиз',t:'Алгоритм соцсетей влияет на настроение',o:['ПРАВДА','МИФ'],c:'ПРАВДА',e:'Контент меняет эмоциональное состояние за 15 минут.'},
-{b:'Квиз',t:'Дипфейк можно отличить невооружённым глазом',o:['ПРАВДА','МИФ'],c:'МИФ',e:'70% людей не отличают современные дипфейки.'},
-{b:'Квиз',t:'Удалённая переписка исчезает навсегда',o:['ПРАВДА','МИФ'],c:'МИФ',e:'Данные хранятся на серверах и у собеседника.'},
-{b:'Квиз',t:'Нейросеть может написать диплом',o:['ПРАВДА','МИФ'],c:'ПРАВДА',e:'Но ответственность за ошибки — на авторе.'},
-{b:'Квиз',t:'Голос можно клонировать по 3 секундам',o:['ПРАВДА','МИФ'],c:'ПРАВДА',e:'Технологии вроде ElevenLabs делают это.'},
-{b:'Квиз',t:'Фото из соцсети нельзя полностью удалить',o:['ПРАВДА','МИФ'],c:'ПРАВДА',e:'Скриншоты и кэш остаются навсегда.'},
-{b:'Квиз',t:'ИИ заменит портного или дизайнера',o:['ПРАВДА','МИФ'],c:'МИФ',e:'ИИ делает эскизы, но не шьёт и не чувствует моду.'},
-{b:'Ситуация',t:'В группе фейковое видео с Алиной. Что делать?',o:['Удалить и молчать','Записать опровержение','Обратиться к куратору','Найти автора'],c:['Записать опровержение','Обратиться к куратору'],e:'Главное — зафиксировать факт и обратиться к взрослым.',l:'ст. 178, 179, 189 УК РБ'},
-{b:'Ситуация',t:'Платье по эскизу ИИ — «Мой дизайн». Честно?',o:['Да','Нет','Указать роль ИИ'],c:'Указать роль ИИ',e:'Честность — часть бренда.',l:'Постановление Совмина РБ № 149'},
-{b:'Ситуация',t:'Группа с фото студентов без разрешения',o:['Подписаться','Сообщить куратору','Написать в поддержку','Игнорировать'],c:['Сообщить куратору','Написать в поддержку'],e:'Фото без согласия — нарушение закона.',l:'ст. 130 УК РБ'},
-{b:'Ситуация',t:'Скопировал ChatGPT, сдал как своё. Обман?',o:['Нет','Да','Зависит от честности'],c:'Зависит от честности',e:'Сдавать машинный текст как свой — обман.',l:'Кодекс РБ об образовании, ст. 39'},
-{b:'Дипфейк',t:'Фото студента в аудитории',o:['Реальное','ИИ'],c:'Реальное',e:'Естественный свет, детали фона.'},
-{b:'Дипфейк',t:'Фото знаменитости в несуществующем месте',o:['Реальное','ИИ'],c:'ИИ',e:'Странные тени, лишние пальцы.'},
-{b:'Дипфейк',t:'Скриншот переписки',o:['Реальное','ИИ'],c:'Реальное',e:'Стандартный интерфейс мессенджера.'},
-{b:'Дипфейк',t:'Портрет несуществующего человека',o:['Реальное','ИИ'],c:'ИИ',e:'Слишком идеальная кожа.'},
-{b:'Дипфейк',t:'Фото платья с показа',o:['Реальное','ИИ'],c:'Реальное',e:'Ткань, складки, модель.'},
-{b:'Дипфейк',t:'Фото платья, которого нет в коллекции',o:['Реальное','ИИ'],c:'ИИ',e:'Невозможные складки.'}
+
+/* ====== РАЗДЕЛЫ И ЗАДАНИЯ (6 разделов × 3 задания, 5 типов) ====== */
+const SECTIONS=[
+{n:'Кибербезопасность',tasks:[
+ {type:'vote',icon:'🗳️',label:'Голосование',t:'ИИ умеет чувствовать эмоции?',o:['ПРАВДА','МИФ'],c:'МИФ',e:'ИИ имитирует эмоции, но не чувствует их.'},
+ {type:'tf',icon:'✅❌',label:'Верно / неверно',t:'Отметьте, верные утверждения и неверные:',items:[
+   {s:'Удалённая переписка исчезает навсегда после удаления',a:false},
+   {s:'Голос человека можно клонировать по нескольким секундам записи',a:true},
+   {s:'Современный дипфейк легко отличить невооружённым глазом',a:false},
+   {s:'Данные хранятся на серверах даже после удаления аккаунта',a:true}],e:'Даже удалённое остаётся на серверах и в скриншотах. Голос клонируют сервисы вроде ElevenLabs.',l:'ст. 211 УК РБ'},
+ {type:'sort',icon:'🔢',label:'Расставь по порядку',t:'Выстрой шаги действий при обнаружении фейкового видео о себе:',order:['Зафиксировать доказательство — сделать скриншот','Сообщить куратору или администратору площадки','Подать жалобу в поддержку сервиса','Написать опровержение для группы'],e:'Сначала фиксируем доказательство, потом сообщаем взрослым, затем жалуемся в поддержку и публикуем опровержение.',l:'ст. 178, 179 УК РБ'}
+]},
+{n:'Цифровая этика',tasks:[
+ {type:'vote',icon:'🗳️',label:'Голосование',t:'Нейросеть написала диплом. Студент сдал его как свой. Это обман?',o:['Нет, это творчество','Да, это плагиат','Зависит от честности'],c:'Зависит от честности',e:'Сдавать машинный текст как свой без указания — обман. Ответственность за ошибки — на авторе.',l:'Кодекс РБ об образовании, ст. 39'},
+ {type:'match',icon:'🔗',label:'Найди пару',t:'Соедините нарушение и норму закона:',pairs:[['Дипфейк без согласия','ст. 178 УК РБ'],['Клевета в соцсети','ст. 189 УК РБ'],['Фото без разрешения','ст. 130 УК РБ'],['Взлом чужого аккаунта','ст. 211 УК РБ']],e:'Каждое цифровое действие имеет правовые последствия.',l:'Уголовный кодекс Республики Беларусь'},
+ {type:'type',icon:'🅰️🅱️',label:'Команда А / Б',t:'Платье создано по эскизу нейросети, мастер сшил его сам. Чей это дизайн?',o:['Мой дизайн — я выбрала запрос и сшила','Дизайн нейросети — идею дала машина'],c:1,e:'Честнее указать роль ИИ: машина дала эскиз, человек реализовал и адаптировал. Честность — часть бренда мастера.',l:'Постановление Совмина РБ № 149'}
+]},
+{n:'Дипфейки и фейки',tasks:[
+ {type:'vote',icon:'🗳️',label:'Голосование',t:'Сколько людей, по вашему мнению, НЕ отличают современный дипфейк от реального видео?',o:['Около 30%','Около 50%','Около 70%'],c:'Около 70%',e:'Исследования показывают: около 70% людей не отличают качественные дипфейки с первого просмотра.'},
+ {type:'tf',icon:'✅❌',label:'Верно / неверно',t:'Отметьте признаки, которые выдают сгенерированное изображение:',items:[
+   {s:'Слишком идеальная, «пластиковая» кожа',a:true},
+   {s:'Неестественное количество пальцев на руке',a:true},
+   {s:'Естественные тени от нескольких источников света',a:false},
+   {s:'Читаемый, логичный текст на вывесках фона',a:false}],e:'ИИ путает руки, тени и мелкий текст. Естественный свет и читаемые вывески — признаки реального фото.'},
+ {type:'sort',icon:'🔢',label:'Расставь по порядку',t:'Выстрой этапы создания дипфейка — чтобы понимать, как он работает:',order:['Собираются фото и видео жертвы из открытых источников','Модель обучается на мимике и голосе человека','Генерируется поддельное видео или аудиосообщение','Фейк распространяется в соцсетях под видом правды'],e:'Чем больше публичных данных о человеке, тем легче сделать его дипфейк — поэтому важно беречь свои фото.'}
+]},
+{n:'Соцсети и алгоритмы',tasks:[
+ {type:'vote',icon:'🗳️',label:'Голосование',t:'Влияет ли алгоритм соцсетей на ваше настроение?',o:['ПРАВДА','МИФ'],c:'ПРАВДА',e:'Контент меняет эмоциональное состояние уже за 15 минут — алгоритм подбирает то, что удержит вас в ленте.'},
+ {type:'match',icon:'🔗',label:'Найди пару',t:'Соедините ловушку соцсетей и защиту от неё:',pairs:[['Фильтры искажают реальность','Смотрите на фото без ретуши'],['Алгоритм качает настроение','Лимит времени в ленте'],['Кибербуллинг в комментариях','Не кормите тролля, блокируйте'],['Страх пропустить важное (FOMO)','Цифровой детокс перед сном']],e:'Главный инструмент защиты — осознанность: знать ловушку и выбирать действие.'},
+ {type:'type',icon:'🅰️🅱️',label:'Команда А / Б',t:'В группе выложили смешное, но обидное видео с одногруппницей. Она просит удалить, большинство хочет оставить. Что важнее?',o:['Мнение большинства — смех объединяет','Чувства одного человека — она пострадала'],c:1,e:'Права и чувства человека всегда важнее «смешно всем». Видео без согласия — нарушение.',l:'ст. 178, 179, 189 УК РБ'}
+]},
+{n:'Защита данных',tasks:[
+ {type:'vote',icon:'🗳️',label:'Голосование',t:'Можно ли полностью удалить своё фото из интернета?',o:['ДА, если удалить пост','НЕТ, останутся копии'],c:'НЕТ, останутся копии',e:'Скриншоты, кэш поисковиков и копии у собеседников остаются навсегда. Публикуйте только то, за что не стыдно.'},
+ {type:'tf',icon:'✅❌',label:'Верно / неверно',t:'Оцените привычки с точки зрения безопасности:',items:[
+   {s:'Один пароль на все аккаунты — удобно и безопасно',a:false},
+   {s:'Двухфакторная аутентификация защищает даже при краже пароля',a:true},
+   {s:'Wi-Fi в кафе безопасен для входа в банк',a:false},
+   {s:'Менеджер паролей помогает хранить разные сложные пароли',a:true}],e:'Разные пароли + двухфакторка — база защиты. В открытом Wi-Fi данные перехватывают.'},
+ {type:'sort',icon:'🔢',label:'Расставь по порядку',t:'Выстрой надёжный порядок действий при создании паролей:',order:['Придумать длинную основу-фразу из нескольких слов','Добавить цифры и спецсимволы к основе','Уникализировать пароль для каждого сервиса','Сохранить пароли в менеджер, а не в заметки телефона'],e:'Длинная фраза + уникальность для каждого сайта + менеджер паролей = крепкая защита.'}
+]},
+{n:'ИИ в профессии',tasks:[
+ {type:'vote',icon:'🗳️',label:'Голосование',t:'Заменит ли ИИ портного или дизайнера полностью?',o:['ПРАВДА','МИФ'],c:'МИФ',e:'ИИ делает эскизы и расчёты, но не шьёт, не чувствует ткань и моду. Побеждает специалист, который владеет ИИ.'},
+ {type:'match',icon:'🔗',label:'Найди пару',t:'Соедините задачу и лучший инструмент:',pairs:[['Быстрый эскиз платья','Нейросеть-генератор'],['Точная посадка по фигуре','Живая примерка'],['Проверка орфографии текста','Автокорректор'],['Поиск трендов сезона','Аналитика соцсетей']],e:'ИИ — помощник, а не замена: ручная работа и глаз мастера незаменимы.'},
+ {type:'type',icon:'🅰️🅱️',label:'Команда А / Б',t:'Клиент просит «клон» голоса известного певца для рекламы бутика. Согласиться?',o:['Да, клиент платит — делаем','Нет, это незаконно'],c:1,e:'Клонирование голоса и образа без разрешения — нарушение прав человека и закона о рекламе. Отказ — профессионализм.',l:'ст. 178, 179 УК РБ, закон о рекламе'}
+]}
 ];
+const T=[];SECTIONS.forEach((s,si)=>s.tasks.forEach(t=>T.push(Object.assign({},t,{sec:si}))));
+
 let cur=-1,open=false,isK=false,name='';
 let uid=localStorage.getItem('uid');
 if(!uid){uid='u'+Math.random().toString(36).substr(2,9);localStorage.setItem('uid',uid);}
-let fb=false,sR=null,vR=null,pR=null;
+let fb=false,sR=null,vR=null,pR=null,lastVotes={};
 try{firebase.initializeApp(FC);const d=firebase.database();sR=d.ref('session');vR=d.ref('votes');pR=d.ref('p');fb=true;}catch(e){}
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2000);}
 // QR
 const u=location.href;
 if(u.startsWith('http'))document.getElementById('qr').src='https://api.qrserver.com/v1/create-qr-code/?size=110x110&data='+encodeURIComponent(u);
-// Сетка
+// Сетка разделов (без цифр на карточках)
 function drawGrid(){
 const g=document.getElementById('grid');g.innerHTML='';
-T.forEach((t,i)=>{
+SECTIONS.forEach((s,si)=>{
+const h=document.createElement('div');h.className='sec-h';h.textContent=s.n;g.appendChild(h);
+const row=document.createElement('div');row.className='grid';
+s.tasks.forEach((t,ti)=>{
+const i=T.findIndex(x=>x.sec===si&&T.filter(y=>y.sec===si).indexOf(x)===ti);
 const c=document.createElement('div');
-c.className='card'+(i===cur?' active':'')+(i<cur?' done':'');
-c.innerHTML='<div class="n">'+(i+1)+'</div><div class="t">'+t.b+'</div>';
+c.className='card'+(i===cur?' active':'')+(i>=0&&i<cur?' done':'');
+c.innerHTML='<div class="i">'+t.icon+'</div><div class="t">'+t.label+'</div>';
 c.onclick=()=>openRound(i);
-g.appendChild(c);
+row.appendChild(c);
+});
+g.appendChild(row);
 });
 document.getElementById('tT').textContent=T.length;
 }
@@ -188,14 +264,14 @@ toast('👋 Привет, '+name+'!');
 };
 document.getElementById('nameIn').onkeydown=e=>{if(e.key==='Enter')document.getElementById('nameBtn').click();};
 // Присутствие
-if(fb){const u=pR.child(uid);u.set({on:true,ls:Date.now(),nm:name||'?'});u.onDisconnect().remove();setInterval(()=>u.update({ls:Date.now(),nm:name||'?'}),10000);pR.on('value',s=>{const n=Date.now();const c=Object.values(s.val()||{}).filter(u=>n-(u.ls||0)<30000).length;document.getElementById('onC').textContent=Math.max(1,c);});}
-// Вход куратора
+if(fb){const us=pR.child(uid);us.set({on:true,ls:Date.now(),nm:name||'?'});us.onDisconnect().remove();setInterval(()=>us.update({ls:Date.now(),nm:name||'?'}),10000);pR.on('value',s=>{const n=Date.now();const c=Object.values(s.val()||{}).filter(x=>n-(x.ls||0)<30000).length;document.getElementById('onC').textContent=Math.max(1,c);});}
+// Вход куратора (подсказка пароля убрана везде)
 let cc=0,ct=null;
 document.getElementById('hdr').onclick=()=>{
 cc++;clearTimeout(ct);
-if(cc>=2){cc=0;const p=prompt('🔐 Пароль куратора:');
-if(p===PW){isK=true;localStorage.setItem('isK','1');name='Куратор';document.getElementById('kBadge').classList.add('show');document.getElementById('nameBg').classList.remove('show');toast('✅ Куратор');drawGrid();updBtns();}
-else if(p!==null)toast('❌ Неверно');
+if(cc>=2){cc=0;const p=prompt('🔐');
+if(p===PW){isK=true;localStorage.setItem('isK','1');name='Куратор';document.getElementById('kBadge').classList.add('show');document.getElementById('nameBg').classList.remove('show');toast('✅');drawGrid();updBtns();}
+else if(p!==null)toast('❌');
 }else{ct=setTimeout(()=>cc=0,400);}
 };
 function openRound(i){
@@ -203,24 +279,23 @@ if(!isK){if(!name){document.getElementById('nameBg').classList.add('show');retur
 if(i===cur&&open)return;
 cur=i;open=true;showTask(i);updBtns();
 if(fb)sR.set({cur:i,open:true,on:true});
-toast('🎯 Раунд '+(i+1));
 }
-function doStart(){if(!isK){toast('⚠️ Двойной клик по заголовку → 0000');return;}openRound(0);}
+function doStart(){if(!isK){toast('⚠️ Сначала войдите как куратор');return;}openRound(0);}
 function doNext(){if(!isK)return;if(cur<T.length-1)openRound(cur+1);else doFinish();}
-function doFinish(){if(!isK)return;cur=T.length;open=false;document.getElementById('modBg').classList.remove('show');updBtns();if(fb)sR.set({on:false});}
-function doReset(){if(!isK){toast('⚠️ Только куратор');return;}const p=prompt('🔐 Пароль:');if(p!==PW){if(p!==null)toast('❌');return;}if(!confirm('Сброс?'))return;cur=-1;open=false;document.getElementById('modBg').classList.remove('show');drawGrid();updBtns();if(fb)sR.set({on:false});toast('✅ Сброшено');}
+function doFinish(){if(!isK)return;cur=-1;open=false;document.getElementById('modBg').classList.remove('show');drawGrid();updBtns();if(fb)sR.set({cur:-1,open:false,on:true});toast('✅ Выход из задания');}
+function doReset(){if(!isK){toast('⚠️ Только куратор');return;}const p=prompt('🔐');if(p!==PW){if(p!==null)toast('❌');return;}if(!confirm('Сброс?'))return;cur=-1;open=false;document.getElementById('modBg').classList.remove('show');if(fb)vR.remove();drawGrid();updBtns();if(fb)sR.set({cur:-1,open:false,on:true});toast('✅ Сброшено');}
 document.getElementById('bS').onclick=doStart;
 document.getElementById('bN').onclick=doNext;
 document.getElementById('bF').onclick=doFinish;
 document.getElementById('bR').onclick=doReset;
-document.onkeydown=e=>{if(isK&&e.key==='ArrowRight')doNext();};
+document.onkeydown=e=>{if(e.key==='Escape')return;if(isK&&e.key==='ArrowRight')doNext();};
 function updBtns(){
 const bS=document.getElementById('bS'),bN=document.getElementById('bN'),bF=document.getElementById('bF');
-if(cur<0){bS.disabled=false;bN.disabled=true;bF.disabled=true;}
-else if(cur<T.length){bS.disabled=true;bN.disabled=!open;bF.disabled=false;}
-else{bS.disabled=true;bN.disabled=true;bF.disabled=true;}
+bS.disabled=!isK||cur>=0;
+bN.disabled=!isK||cur<0||!open;
+bF.disabled=!isK||cur<0;
 }
-// Подписка
+// Подписка на сессию
 if(fb){
 sR.on('value',s=>{
 const d=s.val();
@@ -228,82 +303,260 @@ if(!d||!d.on){
 if(cur>=0){cur=-1;open=false;document.getElementById('modBg').classList.remove('show');drawGrid();updBtns();}
 return;
 }
-const nt=d.cur??-1,no=d.open??true;
+const nt=(d.cur===undefined||d.cur===null)?-1:d.cur,no=d.open??true;
 if(nt!==cur||no!==open){
 cur=nt;open=no;
 if(cur>=0&&cur<T.length)showTask(cur);
-else if(cur>=T.length){document.getElementById('modBg').classList.remove('show');}
+else document.getElementById('modBg').classList.remove('show');
 drawGrid();updBtns();
 }
 });
-vR.on('value',s=>{
-const all=s.val()||{};
-const tv=all['t'+cur]||{};
-updVotes(tv);
-});
+vR.on('value',s=>{updResult(s.val()||{});});
 }
+
+/* ====== ОТОБРАЖЕНИЕ ЗАДАНИЙ ====== */
 function showTask(i){
 const t=T[i];if(!t)return;
-document.getElementById('mB').textContent=t.b+' · Раунд '+(i+1);
+document.getElementById('mB').textContent=SECTIONS[t.sec].n+' · '+t.label;
 document.getElementById('mT').textContent=t.t;
 document.getElementById('tC').textContent=i+1;
-const o=document.getElementById('mO');o.innerHTML='';
-t.o.forEach(op=>{
-const b=document.createElement('button');
-b.className='opt';
-b.innerHTML='<span>'+op+'</span><span class="ov">⭐ <span class="vc" data-o="'+op+'">0</span></span>';
-b.onclick=()=>castVote(op);
-o.appendChild(b);
-});
 document.getElementById('mR').classList.remove('show');
+const A=document.getElementById('mA');A.innerHTML='';
+if(t.type==='vote')renderVote(t,A);
+else if(t.type==='tf')renderTF(t,A);
+else if(t.type==='sort')renderSort(t,A);
+else if(t.type==='match')renderMatch(t,A);
+else renderType(t,A);
 document.getElementById('modBg').classList.add('show');
 }
-function castVote(o){
+function saveAns(ans){
 if(!open||cur<0)return;
 if(!name){document.getElementById('nameBg').classList.add('show');return;}
-if(fb)vR.child('t'+cur).child(uid).set({o:o,n:name,ts:Date.now()});
-toast('✅ Голос учтён!');
-document.querySelectorAll('.opt').forEach(b=>{
-b.classList.remove('sel');
-if(b.querySelector('span').textContent===o)b.classList.add('sel');
+if(fb)vR.child('t'+cur).child(uid).set({o:ans,n:name,ts:Date.now()});
+toast('✅ Отправлено!');
+}
+function myAns(){const m=(lastVotes['t'+cur]||{})[uid];if(!m)return null;return typeof m==='object'?m.o:m;}
+
+// --- vote: голосование выбором ---
+function renderVote(t,A){
+document.getElementById('mK').textContent='';
+const o=document.createElement('div');o.className='opts';
+const saved=myAns();
+t.o.forEach(op=>{
+const b=document.createElement('button');b.className='opt'+(saved===op?' sel':'');
+b.innerHTML='<span>'+op+'</span><span class="ov">⭐ <span class="vc" data-o="'+op+'">0</span></span>';
+b.onclick=()=>{
+if(!open)return;
+o.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));
+b.classList.add('sel');
+saveAns(op);
+};
+o.appendChild(b);
+});
+A.appendChild(o);
+}
+
+// --- tf: верно/неверно (клик ✅ или ❌ на каждом утверждении) ---
+function renderTF(t,A){
+document.getElementById('mK').textContent='Нажмите ✅ (верно) или ❌ (неверно) напротив каждого утверждения';
+const g=document.createElement('div');g.className='tf-grid';
+const picks=myAns()?String(myAns()).split(','):[];
+t.items.forEach((it,idx)=>{
+const cell=document.createElement('div');cell.className='tf-cell';
+cell.innerHTML='<div class="tf-txt">'+it.s+'</div><div class="tf-btns"><button class="tf-b" data-v="1">✅</button><button class="tf-b" data-v="0">❌</button></div>';
+const bs=cell.querySelectorAll('.tf-b');
+bs.forEach(btn=>{btn.onclick=()=>{
+if(!open)return;
+bs.forEach(x=>x.style.outline='');
+btn.style.outline='3px solid #00f0ff';
+cell.dataset.pick=btn.dataset.v;
+};});
+if(picks[idx]!==undefined){cell.dataset.pick=picks[idx];bs[picks[idx]==='1'?0:1].style.outline='3px solid #00f0ff';}
+g.appendChild(cell);
+});
+A.appendChild(g);
+const btn=document.createElement('button');btn.className='opt';btn.style.justifyContent='center';btn.innerHTML='<span>📤 Отправить ответы</span>';
+btn.onclick=()=>{
+if(!open)return;
+const cells=g.querySelectorAll('.tf-cell');
+for(const c of cells){if(c.dataset.pick===undefined){toast('⚠️ Ответьте на все утверждения');return;}}
+saveAns(Array.from(cells).map(c=>c.dataset.pick).join(','));
+};
+A.appendChild(btn);
+}
+
+// --- sort: перестановка стрелками ↑↓ ---
+function renderSort(t,A){
+document.getElementById('mK').textContent='Стрелками ▲▼ поставьте шаги в правильном порядке';
+const saved=myAns()?String(myAns()).split(',').map(Number):null;
+let arr=(saved&&saved.length===t.order.length)?saved.slice():shuffle(t.order.map((_,i)=>i));
+const list=document.createElement('div');list.className='sort-list';
+function paint(){
+list.innerHTML='';
+arr.forEach((oi,pos)=>{
+const it=document.createElement('div');it.className='sort-item';
+it.innerHTML='<div class="sort-pos">'+posStr(pos)+'</div><div style="flex:1">'+t.order[oi]+'</div>'+
+'<div class="sort-ar"><button class="sort-b" data-a="up" '+(pos===0?'disabled':'')+'>▲</button><button class="sort-b" data-a="dn" '+(pos===arr.length-1?'disabled':'')+'>▼</button></div>';
+it.querySelector('[data-a=up]').onclick=()=>{if(!open||pos===0)return;[arr[pos-1],arr[pos]]=[arr[pos],arr[pos-1]];paint();};
+it.querySelector('[data-a=dn]').onclick=()=>{if(!open||pos===arr.length-1)return;[arr[pos+1],arr[pos]]=[arr[pos],arr[pos+1]];paint();};
+list.appendChild(it);
 });
 }
-function updVotes(tv){
+paint();A.appendChild(list);
+const btn=document.createElement('button');btn.className='opt';btn.style.justifyContent='center';btn.innerHTML='<span>📤 Отправить порядок</span>';
+btn.onclick=()=>{if(!open)return;saveAns(arr.join(','));};
+A.appendChild(btn);
+}
+function posStr(p){return ['①','②','③','④','⑤','⑥'][p]||(p+1);}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+// --- match: найди пару (выбор слева → справа) ---
+function renderMatch(t,A){
+document.getElementById('mK').textContent='Нажмите элемент слева, затем подходящую пару справа';
+const cols=document.createElement('div');cols.className='match-cols';
+const left=document.createElement('div');left.className='mcol';
+const right=document.createElement('div');right.className='mcol';
+const lt=document.createElement('div');lt.className='mcol-t';lt.textContent='Вопрос';
+const rt=document.createElement('div');rt.className='mcol-t';rt.textContent='Ответ';
+left.appendChild(lt);right.appendChild(rt);
+const saved=myAns()?String(myAns()).split(';').filter(Boolean).map(Number):[];
+const done=new Set(saved.filter(n=>!isNaN(n)));
+let sel=null;
+t.pairs.forEach((p,i)=>{
+const b=document.createElement('button');b.className='mitem'+(done.has(i)?' pair-ok':'');b.textContent=p[0];b.dataset.i=i;
+b.onclick=()=>{
+if(!open||done.has(i))return;
+left.querySelectorAll('.mitem').forEach(x=>x.classList.remove('selu'));
+sel=i;b.classList.add('selu');
+};
+left.appendChild(b);
+});
+shuffle(t.pairs.map((_,i)=>i)).forEach(i=>{
+const b=document.createElement('button');b.className='mitem'+(done.has(i)?' pair-ok':'');b.textContent=t.pairs[i][1];b.dataset.i=i;
+b.onclick=()=>{
+if(!open||done.has(i))return;
+if(sel===null){toast('⚠️ Сначала выберите слева');return;}
+if(sel===i){
+done.add(i);
+const lb=left.querySelector('.mitem[data-i="'+i+'"]');
+lb.classList.add('pair-ok');lb.classList.remove('selu');
+b.classList.add('pair-ok');
+sel=null;
+if(fb)vR.child('t'+cur).child(uid).set({o:Array.from(done).join(';'),n:name||'?',ts:Date.now()});
+if(done.size===t.pairs.length)toast('🎉 Все пары найдены!');
+}else{
+b.classList.add('wrong');setTimeout(()=>b.classList.remove('wrong'),450);
+}
+};
+right.appendChild(b);
+});
+cols.appendChild(left);cols.appendChild(right);A.appendChild(cols);
+}
+
+// --- type: командный выбор А/Б (перестановка позиций, сравнение вживую) ---
+function renderType(t,A){
+document.getElementById('mK').textContent='Выберите позицию — распределение команд видно сразу';
+const saved=myAns()!==null?Number(myAns()):null;
+const row=document.createElement('div');row.className='type-row';
+t.o.forEach((op,i)=>{
+const b=document.createElement('button');b.className='type-opt'+(saved===i?' sel':'');
+b.innerHTML='Команда '+(i===0?'А':'Б')+'<br><span style="font-weight:600;font-size:12px;display:block;margin-top:6px">'+op+'</span>';
+b.onclick=()=>{
+if(!open)return;
+row.querySelectorAll('.type-opt').forEach(x=>x.classList.remove('sel'));
+b.classList.add('sel');
+saveAns(String(i));
+};
+row.appendChild(b);
+});
+A.appendChild(row);
+const bar=document.createElement('div');bar.className='type-bar';
+bar.innerHTML='<div class="segA" style="width:50%">А: 0</div><div class="segB" style="width:50%">Б: 0</div>';
+A.appendChild(bar);
+}
+
+/* ====== ПОДСЧЁТ ОТВЕТОВ + ЗАКРЫТИЕ (результаты видны только когда куратор идёт дальше) ====== */
+function updResult(all){
+lastVotes=all;
 if(cur<0)return;
 const t=T[cur];if(!t)return;
-const c={};const vs=[];
-t.o.forEach(o=>c[o]=0);
+const tv=all['t'+cur]||{};
+const vs=[];
 Object.entries(tv).forEach(([k,v])=>{
-const op=typeof v==='object'?v.o:v;
 const nm=typeof v==='object'?(v.n||'?'):'?';
-if(c[op]!==undefined)c[op]++;
+const op=typeof v==='object'?v.o:v;
 vs.push({n:nm,v:op});
 });
-const tot=Object.values(c).reduce((a,b)=>a+b,0);
-document.querySelectorAll('.vc').forEach(el=>el.textContent=c[el.dataset.o]||0);
+const tot=vs.length;
 document.getElementById('vD').textContent=tot;
 document.getElementById('vC').textContent=tot;
 document.getElementById('vT').textContent=tot;
 const vl=document.getElementById('vL');
 if(vs.length===0)vl.innerHTML='<div style="color:rgba(255,255,255,0.4);font-size:11px;text-align:center;padding:10px">Пока никто</div>';
-else vl.innerHTML=vs.map(v=>'<div class="vitem"><span class="nm">'+esc(v.n)+'</span><span class="vt">'+esc(v.v)+'</span></div>').join('');
-if(!open&&tot>0){
-let mx=0,w=null;
-Object.entries(c).forEach(([o,n])=>{if(n>mx){mx=n;w=o;}});
-document.querySelectorAll('.opt').forEach(b=>{
+else vl.innerHTML=vs.map(v=>'<div class="vitem"><span class="nm">'+esc(v.n)+'</span><span class="vt">'+esc(short(v.v))+'</span></div>').join('');
+if(open)return; // пока задание открыто — правильные ответы скрыты
+// ---- закрыто: показать результаты ----
+if(t.type==='vote'){
+const c={};t.o.forEach(o=>c[o]=0);
+vs.forEach(v=>{if(c[v.v]!==undefined)c[v.v]++;});
+document.querySelectorAll('.vc').forEach(el=>el.textContent=c[el.dataset.o]||0);
+let mx=-1,w=null;Object.entries(c).forEach(([o,n])=>{if(n>mx){mx=n;w=o;}});
+document.querySelectorAll('#mA .opt').forEach(b=>{
 b.classList.add('dis');
 const ot=b.querySelector('span').textContent;
-const win=Array.isArray(t.c)?t.c.includes(ot):ot===t.c;
-if(win)b.classList.add('win');
+if((Array.isArray(t.c)?t.c.includes(ot):ot===t.c))b.classList.add('win');
 });
-document.getElementById('rT').textContent='🏆 Выбор: '+w;
-document.getElementById('rP').textContent=t.e;
+finish(w?'🏆 Выбор группы: '+w:'🏆 Ответов пока нет',t);
+}
+else if(t.type==='tf'){
+const correct=t.items.map(i=>i.a?1:0).join(',');
+let ok=0;
+vs.forEach(v=>{if(String(v.v)===correct)ok++;});
+const mine=String(myAns()||'').split(',');
+document.querySelectorAll('.tf-cell').forEach((cell,idx)=>{
+const pick=cell.dataset.pick!==undefined?cell.dataset.pick:mine[idx];
+if(pick===String(t.items[idx].a?1:0))cell.classList.add(t.items[idx].a?'ok-t':'ok-f');
+else if(pick!==undefined)cell.classList.add('bad');
+});
+finish('📊 Верно выполнили: '+ok+' из '+tot,t);
+}
+else if(t.type==='sort'){
+const correct=t.order.map((_,i)=>i).join(',');
+let ok=0;
+vs.forEach(v=>{if(String(v.v)===correct)ok++;});
+finish('📊 Правильный порядок угадали: '+ok+' из '+tot,t);
+}
+else if(t.type==='match'){
+let full=0,best=0;
+vs.forEach(v=>{const n=String(v.v).split(';').filter(Boolean).length;if(n>best)best=n;if(n===t.pairs.length)full++;});
+finish('📊 Все пары нашли: '+full+' из '+tot,t);
+}
+else if(t.type==='type'){
+const c=[0,0];
+vs.forEach(v=>{const n=Number(v.v);if(n===0||n===1)c[n]++;});
+const sA=document.querySelector('.segA'),sB=document.querySelector('.segB');
+if(sA&&sB){
+const tt=c[0]+c[1]||1;
+sA.style.width=(c[0]/tt*100)+'%';sB.style.width=(c[1]/tt*100)+'%';
+sA.textContent='А: '+c[0];sB.textContent='Б: '+c[1];
+}
+document.querySelectorAll('.type-opt').forEach((b,i)=>{
+b.classList.add('dis');
+if(i===t.c)b.classList.add('win');else if(c[i]>0)b.classList.add('lost');
+});
+finish('🅰️ Команда А: '+c[0]+' · 🅱️ Команда Б: '+c[1],t);
+}
+}
+function finish(title,t){
+document.getElementById('rT').textContent=title;
+document.getElementById('rP').textContent=t.e||'';
 const le=document.getElementById('rL');
 if(t.l){le.textContent='⚖️ '+t.l;le.style.display='block';}else le.style.display='none';
 document.getElementById('mR').classList.add('show');
 }
-}
+function short(v){v=String(v);return v.length>28?v.substr(0,26)+'…':v;}
 function esc(t){const d=document.createElement('div');d.textContent=t||'';return d.innerHTML;}
+updBtns();
 </script>
 </body>
 </html>
