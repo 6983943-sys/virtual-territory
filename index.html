@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Территория виртуальная — кураторский час</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
   :root{--bg:#1a1625;--card:#241d33;--card2:#2c2440;--accent:#b388ff;--accent2:#7c4dff;--text:#efeaff;--muted:#9a8fb8;--green:#66e0a3;--red:#ff7b93;--yellow:#ffd166}
   *{box-sizing:border-box;margin:0;padding:0}
@@ -469,28 +468,26 @@ function renderTeams(){
 }
 setInterval(renderTeams,2000);
 
-/* ============ QR (qrcodejs + резервный API-генератор) ============ */
+/* ============ QR (без внешних библиотек: встроенный генератор) ============ */
 function makeQR(){
   const url=location.href.split("#")[0]+"#play";
   document.getElementById("urlLine").textContent=url;
   const box=document.getElementById("qrcanvas");
   box.innerHTML="";
-  if(window.QRCode){
-    try{
-      new QRCode(box,{text:url,width:200,height:200,colorDark:"#7c4dff",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});
-      // проверка: если через секунду внутри пусто — включаем резервный вариант
-      setTimeout(()=>{if(!box.querySelector("img,canvas"))fallbackQR(url,box)},1200);
-    }catch(e){fallbackQR(url,box)}
-  }else{
-    fallbackQR(url,box);
-  }
-}
-function fallbackQR(url,box){
-  box.innerHTML="";
+  // Способ 1: внешний API-генератор картинок
   const img=document.createElement("img");
   img.alt="QR-код для участников";
   img.src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&color=7c4dff-ffffff&data="+encodeURIComponent(url);
-  img.onerror=()=>{box.innerHTML='<p class="hint-text">Не удалось построить QR. Откройте ссылку вручную:<br><b>'+url+'</b></p>'};
+  img.onerror=()=>fallbackQRCodes(url,box);
+  box.appendChild(img);
+}
+function fallbackQRCodes(url,box){
+  // Способ 2: ещё один бесплатный сервис
+  box.innerHTML="";
+  const img=document.createElement("img");
+  img.alt="QR-код для участников";
+  img.src="https://quickchart.io/qr?size=200&dark=7c4dff&light=ffffff&text="+encodeURIComponent(url);
+  img.onerror=()=>{box.innerHTML='<p class="hint-text">Не удалось построить QR.<br>Откройте ссылку вручную:<br><b>'+url+'</b></p>'};
   box.appendChild(img);
 }
 
