@@ -200,11 +200,6 @@ body { font-family: 'Manrope', sans-serif; background: var(--bg); color: #fff; o
   display: flex; justify-content: space-between; align-items: center;
   position: relative; overflow: hidden;
 }
-.modal-option::before {
-  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 0;
-  background: linear-gradient(90deg, rgba(0,240,255,0.2), transparent);
-  transition: width 0.5s ease;
-}
 .modal-option:hover:not(.disabled) { background: rgba(0,240,255,0.1); border-color: var(--cyan); transform: translateX(6px); }
 .modal-option.selected { background: rgba(0,240,255,0.2); border-color: var(--cyan); box-shadow: 0 0 25px rgba(0,240,255,0.3); }
 .modal-option.winner { background: rgba(182,255,0,0.2); border-color: var(--lime); box-shadow: 0 0 40px rgba(182,255,0,0.4); }
@@ -281,70 +276,39 @@ body { font-family: 'Manrope', sans-serif; background: var(--bg); color: #fff; o
   display: flex; align-items: center; gap: 10px;
 }
 .toast.show { transform: translateX(-50%) translateY(0); }
-/* ===== МОДАЛКА ПАРОЛЯ (z-index выше стартового экрана) ===== */
+/* ===== МОДАЛКА ПАРОЛЯ ===== */
 .password-overlay {
-  position: fixed; inset: 0;
-  background: rgba(10,0,20,0.95);
-  backdrop-filter: blur(15px);
-  z-index: 3000;
-  display: none;
-  align-items: center; justify-content: center;
-  padding: 20px;
+  position: fixed; inset: 0; background: rgba(10,0,20,0.95);
+  backdrop-filter: blur(15px); z-index: 3000;
+  display: none; align-items: center; justify-content: center; padding: 20px;
 }
 .password-overlay.show { display: flex; animation: fadeIn 0.3s ease; }
 .password-modal {
   background: linear-gradient(135deg, rgba(26,11,46,0.98), rgba(15,5,32,0.98));
-  border: 2px solid rgba(168,85,247,0.5);
-  border-radius: 20px; padding: 35px 40px;
-  max-width: 420px; width: 100%;
+  border: 2px solid rgba(168,85,247,0.5); border-radius: 20px;
+  padding: 35px 40px; max-width: 420px; width: 100%;
   box-shadow: 0 0 60px rgba(168,85,247,0.4);
-  animation: modalIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
-  text-align: center;
+  animation: modalIn 0.4s cubic-bezier(0.34,1.56,0.64,1); text-align: center;
 }
 .password-modal h3 {
-  font-family: 'Unbounded', sans-serif;
-  font-size: 20px; font-weight: 900;
+  font-family: 'Unbounded', sans-serif; font-size: 20px; font-weight: 900;
   background: linear-gradient(135deg, var(--cyan), var(--pink));
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
   margin-bottom: 8px;
 }
-.password-modal p {
-  font-size: 13px; color: rgba(255,255,255,0.6);
-  margin-bottom: 20px;
-}
+.password-modal p { font-size: 13px; color: rgba(255,255,255,0.6); margin-bottom: 20px; }
 .password-input {
-  width: 100%; padding: 14px 16px;
-  background: rgba(0,0,0,0.4);
-  border: 2px solid rgba(168,85,247,0.4);
-  border-radius: 12px;
-  color: #fff; font-size: 18px;
-  font-family: 'Consolas', monospace;
-  letter-spacing: 4px;
-  text-align: center;
-  outline: none;
-  transition: all 0.2s;
-  margin-bottom: 16px;
+  width: 100%; padding: 14px 16px; background: rgba(0,0,0,0.4);
+  border: 2px solid rgba(168,85,247,0.4); border-radius: 12px;
+  color: #fff; font-size: 18px; font-family: 'Consolas', monospace;
+  letter-spacing: 4px; text-align: center; outline: none;
+  transition: all 0.2s; margin-bottom: 16px;
 }
-.password-input:focus {
-  border-color: var(--cyan);
-  box-shadow: 0 0 0 3px rgba(0,240,255,0.2);
-}
-.password-input::placeholder {
-  color: rgba(255,255,255,0.3);
-  letter-spacing: 2px;
-  font-size: 14px;
-}
-.password-actions {
-  display: flex; gap: 10px; justify-content: center;
-}
-.password-actions .ctrl-btn {
-  padding: 10px 22px; font-size: 13px;
-}
-.password-error {
-  color: var(--pink); font-size: 13px;
-  margin-bottom: 12px; min-height: 18px;
-  font-weight: 700;
-}
+.password-input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(0,240,255,0.2); }
+.password-input::placeholder { color: rgba(255,255,255,0.3); letter-spacing: 2px; font-size: 14px; }
+.password-actions { display: flex; gap: 10px; justify-content: center; }
+.password-actions .ctrl-btn { padding: 10px 22px; font-size: 13px; }
+.password-error { color: var(--pink); font-size: 13px; margin-bottom: 12px; min-height: 18px; font-weight: 700; }
 @media (max-width: 1000px) {
   body { overflow: auto; }
   .app { grid-template-columns: 1fr; height: auto; min-height: 100vh; }
@@ -409,7 +373,7 @@ body { font-family: 'Manrope', sans-serif; background: var(--bg); color: #fff; o
     <div class="panel">
       <div class="panel-title"><span class="emoji">📋</span>Инструкция</div>
       <div style="font-size: 12px; color: rgba(255,255,255,0.7); line-height: 1.7;">
-        <p style="margin-bottom: 8px;"><b style="color: var(--cyan);">1.</b> Войдите как куратор (🔐 внизу справа)</p>
+        <p style="margin-bottom: 8px;"><b style="color: var(--cyan);">1.</b> Войдите как куратор (🔐)</p>
         <p style="margin-bottom: 8px;"><b style="color: var(--cyan);">2.</b> Нажмите <b>«▶ Начать»</b></p>
         <p style="margin-bottom: 8px;"><b style="color: var(--cyan);">3.</b> Студенты голосуют на телефонах</p>
         <p style="margin-bottom: 8px;"><b style="color: var(--cyan);">4.</b> Нажмите <b>«⏭ Далее»</b></p>
@@ -606,10 +570,13 @@ function closePasswordModal() {
 }
 function submitPassword() {
   const pw = passwordInput.value;
+  console.log('🔐 Проверка пароля...');
   if (pw === TEACHER_PASSWORD) {
+    console.log('✅ Пароль верный');
     closePasswordModal();
     if (pendingPasswordAction) pendingPasswordAction();
   } else {
+    console.log('❌ Пароль неверный, введено:', pw);
     passwordError.textContent = '❌ Неверный пароль!';
     passwordInput.value = '';
     passwordInput.focus();
@@ -635,8 +602,6 @@ function updateQR() {
     document.getElementById('startQrImg').src = 'https://api.qrserver.com/v1/create-qr-code/?size=250x250&margin=8&data=' + encodeURIComponent('https://github.com');
   }
 }
-const savedUrl = localStorage.getItem('board_public_url');
-if (savedUrl) document.getElementById('qrUrlInput').value = savedUrl;
 if (window.location.href.startsWith('http')) document.getElementById('qrUrlInput').value = window.location.href;
 updateQR();
 document.getElementById('regenBtn').addEventListener('click', () => {
@@ -660,11 +625,13 @@ if (useFirebase) {
     document.getElementById('onlineCount').textContent = Math.max(1, online);
   });
 }
-// ===== ВХОД КУРАТОРА (через модальное окно с password) =====
+// ===== ВХОД КУРАТОРА =====
 teacherBtn.addEventListener('click', () => {
+  console.log('🔓 Нажата кнопка "Вход для куратора"');
   openPasswordModal('🔐 Вход для куратора', 'Введите пароль для доступа к управлению', () => {
     teacherAuthenticated = true;
-    startScreen.classList.remove('show'); // ← ВОТ ЭТО ГЛАВНОЕ: закрываем стартовый экран
+    startScreen.classList.remove('show');
+    console.log('✅ Стартовый экран закрыт. teacherAuthenticated = true');
     showToast('✅ Добро пожаловать, куратор!');
   });
 });
@@ -702,7 +669,6 @@ btnFinish.addEventListener('click', () => {
   showFinal();
   if (useFirebase) sessionRef.update({ currentTask: TASKS.length, votingOpen: false });
 });
-// ===== СБРОС (тоже через модальное окно с password) =====
 btnReset.addEventListener('click', () => {
   if (!teacherAuthenticated) { showToast('⚠️ Сначала войдите как куратор (🔐)'); return; }
   openPasswordModal('🔄 Сброс голосования', 'Введите пароль для подтверждения сброса', () => {
@@ -731,13 +697,51 @@ function updateButtons() {
     btnStart.disabled = true; btnNext.disabled = true; btnFinish.disabled = true; btnReset.disabled = false;
   }
 }
+// ===== ПОДПИСКА НА СЕССИЮ (работает у ВСЕХ: и куратор, и студенты) =====
+if (useFirebase) {
+  sessionRef.on('value', (snapshot) => {
+    const data = snapshot.val();
+    if (!data || !data.started) {
+      // Сессия не начата — студент видит стартовый экран
+      if (!teacherAuthenticated) {
+        startScreen.classList.add('show');
+        modalOverlay.classList.remove('show');
+      }
+      document.getElementById('boardStatus').textContent = 'Ожидание запуска';
+      document.querySelector('.board-center h2').innerHTML = 'Голосование <span class="italic">готово</span>';
+      return;
+    }
+    // Сессия начата — скрываем стартовый экран у всех
+    startScreen.classList.remove('show');
+    const newTask = data.currentTask ?? -1;
+    const newOpen = data.votingOpen ?? true;
+    if (newTask !== currentTask || newOpen !== votingOpen) {
+      currentTask = newTask;
+      votingOpen = newOpen;
+      myVote = null;
+      if (currentTask >= 0 && currentTask < TASKS.length) {
+        showTask(currentTask);
+      } else if (currentTask >= TASKS.length) {
+        modalOverlay.classList.remove('show');
+        showFinal();
+      }
+      updateButtons();
+    }
+  });
+  votesRef.on('value', (snapshot) => {
+    const allVotes = snapshot.val() || {};
+    const taskVotes = allVotes['task_' + currentTask] || {};
+    updateVoteCounts(taskVotes);
+    document.getElementById('votesCount').textContent = Object.keys(taskVotes).length;
+  });
+}
 // ===== ПОКАЗ ЗАДАНИЯ =====
 function showTask(taskIdx) {
   const task = TASKS[taskIdx];
   if (!task) return;
   document.getElementById('modalBadge').textContent = task.badge;
   document.getElementById('modalTitle').textContent = task.title;
-  document.getElementById('modalText').textContent = task.explain || '';
+  document.getElementById('modalText').textContent = '';
   document.getElementById('taskCount').textContent = taskIdx + 1;
   document.getElementById('taskTotal').textContent = TASKS.length;
   document.getElementById('boardStatus').textContent = `Задание ${taskIdx + 1} из ${TASKS.length}`;
@@ -815,8 +819,9 @@ document.getElementById('modalClose').addEventListener('click', () => {
 });
 // ===== ИНИЦИАЛИЗАЦИЯ =====
 document.getElementById('taskTotal').textContent = TASKS.length;
-startScreen.classList.add('show'); // ВСЕГДА показываем стартовый экран при загрузке
+startScreen.classList.add('show');
 updateButtons();
+console.log('🛡️ Доска загружена. Версия с модалкой пароля.');
 </script>
 </body>
 </html>
