@@ -166,7 +166,7 @@ body{font-family:'Manrope',sans-serif;background:#0a0014;color:#fff;min-height:1
 <div style="font-size:12px;color:rgba(255,255,255,0.6);margin-top:10px">Ответили: <b id="vD" style="color:#00f0ff">0</b></div>
 </div>
 </div>
-<div class="badge" id="kBadge">👨‍🏫 Куратор</div>
+<div class="badge" id="kBadge">👨‍🏫 Куратор <a href="#" id="kExit" style="color:#fff;margin-left:8px;text-decoration:underline;font-size:10px">Выйти</a></div>
 <div class="toast" id="toast"></div>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
@@ -274,6 +274,15 @@ if(p===PW){isK=true;localStorage.setItem('isK','1');name='Куратор';docume
 else if(p!==null)toast('❌');
 }else{ct=setTimeout(()=>cc=0,400);}
 };
+// Выход из режима куратора (можно вернуться в любой момент: двойной клик по заголовку + пароль)
+document.getElementById('kExit').onclick=e=>{
+e.preventDefault();e.stopPropagation();
+if(!confirm('Выйти из режима куратора? Вы сможете вернуться в любой момент.'))return;
+isK=false;localStorage.removeItem('isK');
+document.getElementById('kBadge').classList.remove('show');
+if(!name){document.getElementById('nameBg').classList.add('show');}
+drawGrid();updBtns();toast('👋 Режим куратора выключен');
+};
 function openRound(i){
 if(!isK){if(!name){document.getElementById('nameBg').classList.add('show');return;}toast('⚠️ Только куратор');return;}
 if(i===cur&&open)return;
@@ -290,10 +299,11 @@ document.getElementById('bF').onclick=doFinish;
 document.getElementById('bR').onclick=doReset;
 document.onkeydown=e=>{if(e.key==='Escape')return;if(isK&&e.key==='ArrowRight')doNext();};
 function updBtns(){
-const bS=document.getElementById('bS'),bN=document.getElementById('bN'),bF=document.getElementById('bF');
+const bS=document.getElementById('bS'),bN=document.getElementById('bN'),bF=document.getElementById('bF'),bR=document.getElementById('bR');
 bS.disabled=!isK||cur>=0;
 bN.disabled=!isK||cur<0||!open;
 bF.disabled=!isK||cur<0;
+bR.disabled=!isK;
 }
 // Подписка на сессию
 if(fb){
