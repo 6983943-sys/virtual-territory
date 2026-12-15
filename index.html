@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Территория виртуальная — кураторский час</title>
-<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/davidshimjs/qrcodejs@04f46c6d044390a8e73bba189ccabdd54ecbc2c8/qrcode.min.js"></script>
 <style>
   :root{--bg:#1a1625;--card:#241d33;--card2:#2c2440;--accent:#b388ff;--accent2:#7c4dff;--text:#efeaff;--muted:#9a8fb8;--green:#66e0a3;--red:#ff7b93;--yellow:#ffd166}
   *{box-sizing:border-box;margin:0;padding:0}
@@ -121,7 +121,7 @@
   <aside class="side">
     <div class="panel">
       <h3>Подключение команд</h3>
-      <canvas id="qrcanvas"></canvas>
+      <div id="qrcanvas"></div>
       <div class="url-line" id="urlLine"></div>
       <div class="hint-text" style="margin-top:8px;text-align:center">Отсканируйте QR → введите имя и название команды</div>
     </div>
@@ -468,11 +468,17 @@ function renderTeams(){
 }
 setInterval(renderTeams,2000);
 
-/* ============ QR ============ */
+/* ============ QR (библиотека qrcodejs) ============ */
 function makeQR(){
   const url=location.href.split("#")[0]+"#play";
   document.getElementById("urlLine").textContent=url;
-  if(window.QRCode)QRCode.toCanvas(document.getElementById("qrcanvas"),url,{width:200,margin:1,color:{dark:"#7c4dff"}});
+  const box=document.getElementById("qrcanvas");
+  box.innerHTML="";
+  if(window.QRCode){
+    new QRCode(box,{text:url,width:200,height:200,colorDark:"#7c4dff",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});
+  }else{
+    box.innerHTML='<p class="hint-text">Библиотека QR не загрузилась — проверьте интернет или используйте ссылку ниже</p>';
+  }
 }
 
 /* ============ СИНХРОНИЗАЦИЯ МЕЖДУ ВКЛАДКАМИ ============ */
