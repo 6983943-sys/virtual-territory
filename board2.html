@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Территория виртуальная</title>
+<title>Территория виртуальная — кураторский час</title>
 <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
 <style>
   :root{--bg:#1a1625;--card:#241d33;--card2:#2c2440;--accent:#b388ff;--accent2:#7c4dff;--text:#efeaff;--muted:#9a8fb8;--green:#66e0a3;--red:#ff7b93;--yellow:#ffd166}
@@ -39,8 +39,8 @@
   .question{font-size:16px;font-weight:600;line-height:1.45}
   .options{display:flex;flex-direction:column;gap:8px}
   .opt{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid transparent;border-radius:12px;padding:10px 12px;font-size:14px;cursor:not-allowed;opacity:.55;transition:.2s}
-  .task-card.active .opt{cursor:pointer;opacity:1}
-  .task-card.active .opt:hover{border-color:var(--accent)}
+  .task-card.in-modal .opt{cursor:pointer;opacity:1}
+  .task-card.in-modal .opt:hover{border-color:var(--accent)}
   .opt-letter{width:26px;height:26px;flex-shrink:0;border-radius:8px;background:#3a2f55;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:var(--accent)}
   .opt.picked{border-color:var(--accent);background:#3b2f5e}
   .tally{margin-left:auto;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -51,15 +51,15 @@
   /* верно/неверно */
   .tf-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .tf-btn{background:var(--card2);border:1px solid transparent;border-radius:12px;padding:14px 10px;font-size:15px;font-weight:600;color:var(--text);cursor:not-allowed;opacity:.55;transition:.2s}
-  .task-card.active .tf-btn{cursor:pointer;opacity:1}
-  .task-card.active .tf-btn:hover{border-color:var(--accent)}
+  .task-card.in-modal .tf-btn{cursor:pointer;opacity:1}
+  .task-card.in-modal .tf-btn:hover{border-color:var(--accent)}
   .tf-btn.picked{border-color:var(--accent);background:#3b2f5e}
   .tf-statement{background:#241d33;border-left:3px solid var(--accent);padding:10px 12px;border-radius:0 10px 10px 0;font-size:14px;line-height:1.4}
   /* сортировка */
   .sort-list{display:flex;flex-direction:column;gap:8px}
   .sort-item{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid transparent;border-radius:12px;padding:10px 12px;font-size:14px;cursor:not-allowed;opacity:.55;transition:.2s;user-select:none}
-  .task-card.active .sort-item{cursor:pointer;opacity:1}
-  .task-card.active .sort-item:hover{border-color:var(--accent)}
+  .task-card.in-modal .sort-item{cursor:pointer;opacity:1}
+  .task-card.in-modal .sort-item:hover{border-color:var(--accent)}
   .sort-num{width:26px;height:26px;flex-shrink:0;border-radius:8px;background:#3a2f55;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:var(--accent)}
   .arrows{margin-left:auto;display:flex;gap:4px}
   .arr{background:#3a2f55;border:none;color:var(--accent);width:26px;height:26px;border-radius:8px;cursor:pointer;font-size:13px}
@@ -68,8 +68,8 @@
   .pairs-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .pair-col{display:flex;flex-direction:column;gap:8px}
   .pair-chip{background:var(--card2);border:1px solid transparent;border-radius:10px;padding:9px 10px;font-size:13px;text-align:center;cursor:not-allowed;opacity:.55;transition:.2s}
-  .task-card.active .pair-chip{cursor:pointer;opacity:1}
-  .task-card.active .pair-chip:hover{border-color:var(--accent)}
+  .task-card.in-modal .pair-chip{cursor:pointer;opacity:1}
+  .task-card.in-modal .pair-chip:hover{border-color:var(--accent)}
   .pair-chip.sel{border-color:var(--accent);background:#3b2f5e}
   .pair-chip.done{border-color:var(--green);color:var(--green);opacity:.9}
   .pair-chip.err{animation:shake .35s}
@@ -77,13 +77,13 @@
   /* дебаты */
   .debate-sides{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .debate-side{background:var(--card2);border:1px solid transparent;border-radius:12px;padding:14px 10px;font-size:14px;font-weight:600;text-align:center;cursor:not-allowed;opacity:.55;transition:.2s}
-  .task-card.active .debate-side{cursor:pointer;opacity:1}
-  .task-card.active .debate-side:hover{border-color:var(--accent)}
+  .task-card.in-modal .debate-side{cursor:pointer;opacity:1}
+  .task-card.in-modal .debate-side:hover{border-color:var(--accent)}
   .debate-side.picked{border-color:var(--accent);background:#3b2f5e}
-  .vs{display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--accent);font-size:13px}
   /* куратор */
   #curatorBadge{display:none;position:fixed;top:14px;left:14px;z-index:60;background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;padding:8px 14px;border-radius:30px;font-size:13px;font-weight:700;box-shadow:0 4px 18px rgba(124,77,255,.5)}
   #curatorBadge a{color:#fff;margin-left:10px;font-weight:400;text-decoration:underline;cursor:pointer}
+  #nextFloat{display:none;position:fixed;top:14px;right:14px;z-index:60}
   #lockOverlay{position:fixed;inset:0;background:rgba(10,7,18,.92);z-index:80;display:none;align-items:center;justify-content:center;padding:20px}
   #lockOverlay.show{display:flex}
   .lock-box{background:var(--card);border:1px solid #4a3d70;border-radius:20px;padding:30px;max-width:420px;width:100%;text-align:center}
@@ -92,16 +92,22 @@
   .pw-input{width:100%;background:var(--card2);border:1px solid #4a3d70;border-radius:12px;padding:12px 14px;color:var(--text);font-size:16px;margin-bottom:14px;outline:none}
   .pw-input:focus{border-color:var(--accent)}
   .lock-err{color:var(--red);font-size:13px;min-height:18px;margin-bottom:8px}
+  /* модалка задания */
+  #taskModal{position:fixed;inset:0;background:rgba(10,7,18,.9);z-index:70;display:none;align-items:flex-start;justify-content:center;padding:30px 16px;overflow:auto}
+  #taskModal.show{display:flex}
+  .modal-inner{max-width:640px;width:100%}
+  .modal-controls{display:flex;gap:10px;justify-content:center;margin-bottom:16px;flex-wrap:wrap}
   footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 10px 40px}
   @media(max-width:1000px){.layout{flex-direction:column}.side{width:100%;position:static;order:-1}}
 </style>
 </head>
 <body>
 <div id="curatorBadge">⚙ Режим куратора <a id="exitCurator">Выйти</a></div>
+<button class="btn primary" id="nextFloat">▶ Следующее задание</button>
 
 <header ondblclick="openLock()">
-  <h1>🎯 Интерактивная доска заданий</h1>
-  <div class="sub">Выбирайте задание на экране — команды голосуют со своих телефонов</div>
+  <h1>🌐 Территория виртуальная</h1>
+  <div class="sub">Кураторский час: команды голосуют со своих телефонов</div>
   <div class="timer-wrap">
     <span id="timeDisplay">00:00</span>
     <button class="btn small" id="startTimer">Старт</button>
@@ -117,6 +123,7 @@
       <h3>Подключение команд</h3>
       <canvas id="qrcanvas"></canvas>
       <div class="url-line" id="urlLine"></div>
+      <div class="hint-text" style="margin-top:8px;text-align:center">Отсканируйте QR → введите имя и название команды</div>
     </div>
     <div class="panel">
       <h3>Команды на доске</h3>
@@ -126,16 +133,25 @@
     <div class="panel">
       <h3>Управление</h3>
       <div style="display:flex;flex-direction:column;gap:10px">
-        <button class="btn primary" id="nextBtn" disabled>▶ Перейти к следующему заданию</button>
-        <button class="btn" id="leaveBtn" disabled>⤴ Выйти из задания</button>
         <button class="btn danger" id="resetVotes">Сбросить все голоса</button>
       </div>
-      <div class="hint-text" id="ctrlHint" style="margin-top:10px">Режим куратора выключен — переходы недоступны.</div>
+      <div class="hint-text" id="ctrlHint" style="margin-top:10px">Режим куратора выключен.</div>
     </div>
   </aside>
 </div>
 
 <footer>Совет для куратора: двойной клик по заголовку доски — вход в режим управления.</footer>
+
+<!-- Модалка активного задания -->
+<div id="taskModal">
+  <div class="modal-inner">
+    <div class="modal-controls">
+      <button class="btn" id="toSections">⬅ К разделам / общей доске</button>
+      <button class="btn primary" id="nextInModal">▶ Следующее задание</button>
+    </div>
+    <div id="modalCardSlot"></div>
+  </div>
+</div>
 
 <div id="lockOverlay">
   <div class="lock-box">
@@ -151,151 +167,171 @@
 </div>
 
 <script>
-/* ============ ПАРОЛЬ (меняется здесь) ============ */
-const CURATOR_PASSWORD = "kursant2026";
+/* ============ ПАРОЛЬ КУРАТОРА ============ */
+const CURATOR_PASSWORD = "0000";
 
-/* ============ ДАННЫЕ ЗАДАНИЙ (6 разделов, 5 типов) ============ */
+/* ============ ЗАДАНИЯ ПО ТЕМАМ (разделённые на команды) ============ */
 const SECTIONS = [
- { title:"Разминка", tasks:[
-   {type:"vote", q:"Какое качество важнее всего для командной работы?", opts:["Ответственность","Креативность","Дисциплина","Юмор"]},
-   {type:"tf", q:"Оцените утверждения:", statements:["Мозговой штурм запрещает критику идей","В хорошей команде должен быть один лидер"]},
-   {type:"debate", q:"Что эффективнее для решения сложной задачи?", left:"Работать в одиночку", right:"Работать в команде"}
+ { title:"Знакомство", tasks:[
+   {type:"vote", q:"Как вы чаще всего знакомитесь с новыми людьми?", opts:["Онлайн, в соцсетях","Через общих друзей","На мероприятиях и встречах","Сама(а) подхожу первой"]},
+   {type:"tf", q:"Обсудите утверждения в команде:", statements:["Первое впечатление о человеке почти всегда верное","С никнейма и аватарки можно судить о человеке"]},
+   {type:"debate", q:"С кем легче найти общий язык?", left:"С тем, кто похож на тебя", right:"С тем, кто совсем другой"}
  ]},
- { title:"Логика", tasks:[
-   {type:"vote", q:"Продолжите ряд: 2, 4, 8, 16, ...", opts:["18","24","32","20"]},
-   {type:"sort", q:"Расставьте события от самого раннего к позднему:", items:["Изобретение колеса","Полёт человека в космос","Поящение интернета","Первый телефон"]},
-   {type:"tf", q:"Оцените утверждения:", statements:["Если все кошки — животные, то некоторые животные — кошки","Чем больше времени на задачу, тем лучше результат"]},
-   {type:"pairs", q:"Найдите соответствия:", left:["Москва","Токио","Каир","Рим"], right:["Египет","Россия","Италия","Япония"]}
+ { title:"Онлайн и офлайн", tasks:[
+   {type:"vote", q:"Где вам комфортнее общаться?", opts:["В мессенджерах","Голосом / видеозвонком","Личная встреча","Не люблю общаться вообще"]},
+   {type:"sort", q:"Выстройте по порядку: что происходит первым при новом онлайн-знакомстве?", items:["Переписка в личке","Обмен ссылками на профили","Голосовой или видеозвонок","Встреча в реале"]},
+   {type:"pairs", q:"Соедините ситуацию и лучший способ её решить:", left:["Нужно быстро договориться о встрече","Хочешь понять настроение человека","Передан длинный важный текст","Конфликт из-за непонятного сообщения"], right:["Видеозвонок","Личная встреча","Голосовое сообщение","Спокойно уточнить текстом"]},
+   {type:"tf", q:"Оцените утверждения:", statements:["Эмодзи помогают передать тон сообщения","Все важные вопросы лучше решать перепиской"]}
  ]},
- { title:"Коммуникация", tasks:[
-   {type:"vote", q:"Какой способ общения самый надёжный?", opts:["Личная встреча","Переписка","Звонок","Голосовое сообщение"]},
-   {type:"debate", q:"Что помогает быстрее договориться?", left:"Твёрдость позиции", right:"Гибкость и компромисс"}
+ { title:"Команда", tasks:[
+   {type:"vote", q:"Что самое сложное в работе команды?", opts:["Договориться о времени встреч","Распределить задачи","Критика и споры","Ответственные «пропадают»"]},
+   {type:"debate", q:"Кто важнее в команде?", left:"Яркий лидер", right:"Надёжные исполнители"},
+   {type:"tf", q:"Обсудите утверждения:", statements:["В команде из 2–3 человек работать эффективнее, чем из 6–7","Если задачу дали всем вместе — её не сделает никто"]},
+   {type:"sort", q:"Выстройте этапы становления команды:", items:["Распределение ролей","Общее знакомство","Совместная работа над задачей","Защита результата"]}
  ]},
- { title:"Креатив", tasks:[
-   {type:"vote", q:"Что чаще всего мешает творчеству?", opts:["Страх ошибки","Нехватка времени","Шум вокруг","Слишком строгие правила"]},
-   {type:"sort", q:"Выстройте этапы творческого процесса:", items:["Подготовка","Вынашивание","Озарение","Проверка"]},
-   {type:"pairs", q:"Соедините инструмент и дело:", left:["Кисть","Скрипка","Миксер","Паяльник"], right:["Музыка","Рисование","Электрика","Кулинария"]}
+ { title:"Цифровая гигиена", tasks:[
+   {type:"vote", q:"Сколько времени в день вы проводите в телефоне?", opts:["Меньше 2 часов","2–4 часа","4–6 часов","Больше 6 часов"]},
+   {type:"pairs", q:"Соедините риск и защиту от него:", left:["Чужой Wi-Fi в кафе","Одинаковые пароли везде","Ссылка «ты выиграл приз»","Реклама просит номер телефона"], right:["Не вводить данные карты","Использовать менеджер паролей","Проверить отправителя и удалить","Ставить фильтр на спам"]},
+   {type:"tf", q:"Оцените утверждения:", statements:["Пароль «дата рождения + имя» легко угадать","Если аккаунт взломали — помочь уже ничем нельзя"]}
  ]},
- { title:"Факты", tasks:[
-   {type:"tf", q:"Оцените утверждения:", statements:["У осьминога три сердца","Большая часть тела человека состоит из воды","Свет от Солнца достигает Земли мгновенно"]},
-   {type:"vote", q:"Какая планета самая горячая в Солнечной системе?", opts:["Меркурий","Венера","Марс","Юпитер"]},
-   {type:"pairs", q:"Соедините животное и его «суперсилу»:", left:["Гепард","Летучая мышь","Хамелеон","Муравей"], right:["Смена цвета","Быстрота","Эхолокация","Сила относительно веса"]}
+ { title:"Выбор и ценности", tasks:[
+   {type:"vote", q:"Что для вас важнее в деле, которым занимаетесь каждый день?", opts:["Интерес","Польза другим","Деньги и стабильность","Признание"]},
+   {type:"debate", q:"Лучше быть...", left:"Универсалом: всё понемногу", right:"Мастером одного дела"},
+   {type:"tf", q:"Обсудите утверждения:", statements:["Ошибка — это тоже опыт","Успех других — повод для зависти"]},
+   {type:"sort", q:"Выстройте шаги к цели:", items:["Поставить конкретную цель","Найти первую маленькую победу","Начать с простого шага","Рассказать о цели друзьям"]}
  ]},
  { title:"Финал", tasks:[
-   {type:"debate", q:"Что важнее на финальном этапе проекта?", left:"Скорость", right:"Качество"},
-   {type:"vote", q:"Что заберёте с собой с этого занятия?", opts:["Новые знакомства","Умение договариваться","Мышление иначе","Азарт соревнования"]}
+   {type:"vote", q:"Что заберёте с этого занятия?", opts:["Новых знакомых","Мысль про онлайн и офлайн","Понимание, как работать в команде","Желание пробовать новое"]},
+   {type:"debate", q:"Главный итог встречи: технологии нас...", left:"Объединяют", right:"Разобщают"}
  ]}
 ];
 
 /* ============ СОСТОЯНИЕ ============ */
-let flatTasks = [];
-SECTIONS.forEach((s,si)=>s.tasks.forEach((t,ti)=>flatTasks.push({...t, section:s.title, si, ti, id:`${si}-${ti}`})));
+let flatTasks=[];
+SECTIONS.forEach((s,si)=>s.tasks.forEach((t,ti)=>flatTasks.push({...t,section:s.title,si,ti,id:`${si}-${ti}`})));
 
-let currentTaskId = null;   // активное задание (только куратор включает)
-let curatorMode = false;
-let votes = {};             // {taskId:{optionIndex:count}}
-let teams = new Set();
+let currentTaskId=null;
+let curatorMode=false;
+let votes={};       // {taskId:{key:count}}
+let teams=[];       // [{name, members:[...]}]
 
 function load(){
   try{
-    const s = JSON.parse(localStorage.getItem("board2state")||"{}");
-    if(s.currentTaskId && flatTasks.some(t=>t.id===s.currentTaskId)) currentTaskId=s.currentTaskId;
-    if(s.votes) votes=s.votes;
-    if(s.teams) teams=new Set(s.teams);
-    if(typeof s.curatorMode==="boolean") curatorMode=false; // всегда выходим из режима при перезагрузке
+    const s=JSON.parse(localStorage.getItem("tvBoardState")||"{}");
+    if(s.currentTaskId&&flatTasks.some(t=>t.id===s.currentTaskId))currentTaskId=s.currentTaskId;
+    votes=s.votes||{};teams=s.teams||[];
   }catch(e){}
 }
-function save(){
-  localStorage.setItem("board2state",JSON.stringify({currentTaskId,votes,teams:[...teams]}));
-}
+function save(){localStorage.setItem("tvBoardState",JSON.stringify({currentTaskId,votes,teams}))}
 
-/* ============ РЕНДЕР ДОСКИ ============ */
-const board=document.getElementById("board");
+/* ============ РЕНДЕР КАРТОЧКИ ============ */
+function typeName(t){return {vote:"Голосование",tf:"Верно / неверно",sort:"Порядок действий",pairs:"Найди пару",debate:"Дебаты"}[t]||t}
+
+function buildCard(t){
+  const card=document.createElement("div");
+  card.className="task-card"+(t.id===currentTaskId?" active":"");
+  card.dataset.id=t.id;
+  let inner=`<div class="task-head"><span class="section-title">${t.section}</span><span class="type-badge">${typeName(t.type)}</span></div>`;
+  inner+=`<div class="question">${t.q}</div>`;
+  if(t.type==="vote"){
+    inner+=`<div class="options">${t.opts.map((o,i)=>`<div class="opt" data-i="${i}"><span class="opt-letter">${"ABCD"[i]}</span><span>${o}</span><span class="tally" data-t="${i}">0</span></div>`).join("")}</div>`;
+  }else if(t.type==="tf"){
+    inner+=t.statements.map((st,si)=>`<div class="tf-block" data-si="${si}" style="display:flex;flex-direction:column;gap:6px;margin-top:6px"><div class="tf-statement">${st}</div><div class="tf-grid"><button class="tf-btn" data-v="1">✔ Верно</button><button class="tf-btn" data-v="0">✘ Неверно</button></div></div>`).join("");
+  }else if(t.type==="sort"){
+    inner+=`<div class="sort-list">${t.items.map((it,i)=>`<div class="sort-item" data-i="${i}"><span class="sort-num">${i+1}</span><span>${it}</span><span class="arrows"><button class="arr up">↑</button><button class="arr down">↓</button></span></div>`).join("")}</div>`;
+  }else if(t.type==="pairs"){
+    inner+=`<div class="pairs-grid"><div class="pair-col">${t.left.map((l,i)=>`<div class="pair-chip L" data-i="${i}">${l}</div>`).join("")}</div><div class="pair-col">${shuffleCopy(t.right).map(r=>`<div class="pair-chip R" data-r="${r}">${r}</div>`).join("")}</div></div>`;
+  }else if(t.type==="debate"){
+    inner+=`<div class="debate-sides"><div class="debate-side" data-v="L">⚡ ${t.left}</div><div class="debate-side" data-v="R">🛡 ${t.right}</div></div>`;
+  }
+  inner+=`<div class="bar-row"><div class="bar-track"><div class="bar-fill"></div></div><span class="total">0</span></div>`;
+  card.innerHTML=inner;
+  return card;
+}
+function shuffleCopy(a){const c=[...a];for(let i=c.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[c[i],c[j]]=[c[j],c[i]]}return c}
 
 function renderBoard(){
   board.innerHTML="";
   flatTasks.forEach(t=>{
-    const card=document.createElement("div");
-    card.className="task-card"+(t.id===currentTaskId?" active":"");
-    card.dataset.id=t.id;
-    let inner=`<div class="task-head"><span class="section-title">${t.section}</span><span class="type-badge">${typeName(t.type)}</span></div>`;
-    if(t.type!=="tf"&&t.type!=="sort") inner+=`<div class="question">${t.q}</div>`;
-    if(t.type==="vote"){
-      inner+=`<div class="options">${t.opts.map((o,i)=>`<div class="opt" data-i="${i}"><span class="opt-letter">${"ABCD"[i]}</span><span>${o}</span><span class="tally" data-t="${i}">0</span></div>`).join("")}</div>`;
-    } else if(t.type==="tf"){
-      inner+=`<div class="question">${t.q}</div>`+t.statements.map((st,si)=>`<div class="tf-block" data-si="${si}" style="display:flex;flex-direction:column;gap:6px"><div class="tf-statement">${st}</div><div class="tf-grid"><button class="tf-btn" data-v="1">✔ Верно</button><button class="tf-btn" data-v="0">✘ Неверно</button></div></div>`).join("");
-    } else if(t.type==="sort"){
-      inner+=`<div class="question">${t.q}</div><div class="sort-list">${t.items.map((it,i)=>`<div class="sort-item" data-i="${i}"><span class="sort-num">${i+1}</span><span>${it}</span><span class="arrows"><button class="arr up">↑</button><button class="arr down">↓</button></span></div>`).join("")}</div><div class="hint-text">Клик по стрелкам — переставить порядок</div>`;
-    } else if(t.type==="pairs"){
-      inner+=`<div class="pairs-grid"><div class="pair-col">${t.left.map((l,i)=>`<div class="pair-chip L" data-i="${i}">${l}</div>`).join("")}</div><div class="pair-col">${t.right.map((r,i)=>`<div class="pair-chip R" data-i="${i}">${r}</div>`).join("")}</div></div><div class="hint-text">Нажмите элемент слева, затем подходящий справа</div>`;
-    } else if(t.type==="debate"){
-      inner+=`<div class="debate-sides"><div class="debate-side" data-v="L">⚡ ${t.left}</div><div class="debate-side" data-v="R">🛡 ${t.right}</div></div>`;
-    }
-    inner+=`<div class="bar-row"><div class="bar-track"><div class="bar-fill"></div></div><span class="total">0 голосов</span></div>`;
-    card.innerHTML=inner;
+    const card=buildCard(t);
+    card.addEventListener("click",()=>{
+      if(curatorMode) openTask(t.id);           // куратор открывает любое задание
+    });
     board.appendChild(card);
   });
-  bindCards();
   refreshAll();
 }
-function typeName(t){return {vote:"Голосование",tf:"Верно / неверно",sort:"Порядок действий",pairs:"Найди пару",debate:"Дебаты"}[t]||t}
 
-/* ============ ЛОГИКА КАРТОЧЕК ============ */
-function bindCards(){
-  document.querySelectorAll(".task-card").forEach(card=>{
-    const t=flatTasks.find(x=>x.id===card.dataset.id);
-    if(t.type==="vote"){
-      card.querySelectorAll(".opt").forEach(o=>o.addEventListener("click",()=>{
-        if(!card.classList.contains("active"))return;
-        addVote(t.id,"v"+o.dataset.i);
-        o.classList.add("picked");
-        setTimeout(()=>o.classList.remove("picked"),600);
-      }));
-    } else if(t.type==="tf"){
-      card.querySelectorAll(".tf-btn").forEach(b=>b.addEventListener("click",()=>{
-        if(!card.classList.contains("active"))return;
-        const blk=b.closest(".tf-block");
-        addVote(t.id,"tf"+blk.dataset.si+"_"+b.dataset.v);
-        blk.querySelectorAll(".tf-btn").forEach(x=>x.classList.remove("picked"));
-        b.classList.add("picked");
-      }));
-    } else if(t.type==="sort"){
-      card.querySelectorAll(".arr").forEach(a=>a.addEventListener("click",e=>{
-        e.stopPropagation();
-        if(!card.classList.contains("active"))return;
-        const item=a.closest(".sort-item"), list=item.parentElement;
-        if(a.classList.contains("up")&&item.previousElementSibling) list.insertBefore(item,item.previousElementSibling);
-        if(a.classList.contains("down")&&item.nextElementSibling) list.insertBefore(item.nextElementSibling,item);
-        renumber(list);
-      }));
-    } else if(t.type==="pairs"){
-      let sel=null;
-      card.querySelectorAll(".pair-chip").forEach(ch=>ch.addEventListener("click",()=>{
-        if(!card.classList.contains("active"))return;
-        if(ch.classList.contains("done"))return;
-        if(!sel){ if(ch.classList.contains("L")){sel=ch;ch.classList.add("sel");} return;}
-        if(ch.classList.contains("L")){sel.classList.remove("sel");sel=ch;ch.classList.add("sel");return;}
-        const ok = t.left[sel.dataset.i] && matchPair(t, +sel.dataset.i, +ch.dataset.i);
-        if(ok){sel.classList.remove("sel");sel.classList.add("done");ch.classList.add("done");addVote(t.id,"pair"+sel.dataset.i);}
-        else{ch.classList.add("err");setTimeout(()=>ch.classList.remove("err"),400);}
-        sel.classList.remove("sel");sel=null;
-      }));
-    } else if(t.type==="debate"){
-      card.querySelectorAll(".debate-side").forEach(b=>b.addEventListener("click",()=>{
-        if(!card.classList.contains("active"))return;
-        addVote(t.id,"d"+b.dataset.v);
-        card.querySelectorAll(".debate-side").forEach(x=>x.classList.remove("picked"));
-        b.classList.add("picked");
-      }));
-    }
-  });
+/* ============ МОДАЛКА АКТИВНОГО ЗАДАНИЯ ============ */
+const modal=document.getElementById("taskModal");
+const slot=document.getElementById("modalCardSlot");
+
+function openTask(id){
+  currentTaskId=id;save();
+  const t=flatTasks.find(x=>x.id===id);
+  slot.innerHTML="";
+  const card=buildCard(t);
+  card.classList.add("active","in-modal");
+  slot.appendChild(card);
+  bindInteractivity(card,t,true);
+  modal.classList.add("show");
+  syncActiveCards();refreshCard(id);applyCuratorUI();
 }
-function matchPair(t,i,j){ // правильный ответ: одинаковый индекс после "перемешивания" правого столбца
-  const order=[...Array(t.right.length).keys()];
-  // считаем правильным совпадением равные индексы исходных массивов
-  return i===j;
+function closeTask(){
+  modal.classList.remove("show");slot.innerHTML="";
+  currentTaskId=null;save();syncActiveCards();applyCuratorUI();
 }
-function renumber(list){[...list.children].forEach((el,i)=>el.querySelector(".sort-num").textContent=i+1)}
+document.getElementById("toSections").addEventListener("click",closeTask);
+
+function syncActiveCards(){
+  document.querySelectorAll(".task-card").forEach(c=>c.classList.toggle("active",c.dataset.id===currentTaskId));
+}
+
+/* ============ ИНТЕРАКТИВ ============ */
+function bindInteractivity(card,t,live){
+  if(t.type==="vote"){
+    card.querySelectorAll(".opt").forEach(o=>o.addEventListener("click",e=>{
+      e.stopPropagation();if(!live)return;
+      addVote(t.id,"v"+o.dataset.i);
+      o.classList.add("picked");setTimeout(()=>o.classList.remove("picked"),600);
+    }));
+  }else if(t.type==="tf"){
+    card.querySelectorAll(".tf-btn").forEach(b=>b.addEventListener("click",e=>{
+      e.stopPropagation();if(!live)return;
+      const blk=b.closest(".tf-block");
+      addVote(t.id,"tf"+blk.dataset.si+"_"+b.dataset.v);
+      blk.querySelectorAll(".tf-btn").forEach(x=>x.classList.remove("picked"));b.classList.add("picked");
+    }));
+  }else if(t.type==="sort"){
+    card.querySelectorAll(".arr").forEach(a=>a.addEventListener("click",e=>{
+      e.stopPropagation();if(!live)return;
+      const item=a.closest(".sort-item"),list=item.parentElement;
+      if(a.classList.contains("up")&&item.previousElementSibling)list.insertBefore(item,item.previousElementSibling);
+      if(a.classList.contains("down")&&item.nextElementSibling)list.insertBefore(item.nextElementSibling,item);
+      [...list.children].forEach((el,i)=>el.querySelector(".sort-num").textContent=i+1);
+    }));
+  }else if(t.type==="pairs"){
+    let sel=null;
+    card.querySelectorAll(".pair-chip").forEach(ch=>ch.addEventListener("click",e=>{
+      e.stopPropagation();if(!live)return;
+      if(ch.classList.contains("done"))return;
+      if(ch.classList.contains("L")){if(sel)sel.classList.remove("sel");sel=ch;ch.classList.add("sel");return}
+      if(!sel)return;
+      const ok=t.left[+sel.dataset.i]!==undefined && ch.dataset.r && correctPair(t,+sel.dataset.i,ch.dataset.r);
+      if(ok){ch.classList.add("done");sel.classList.add("done");addVote(t.id,"pair"+sel.dataset.i)}
+      else{ch.classList.add("err");setTimeout(()=>ch.classList.remove("err"),400)}
+      sel.classList.remove("sel");sel=null;
+    }));
+  }else if(t.type==="debate"){
+    card.querySelectorAll(".debate-side").forEach(b=>b.addEventListener("click",e=>{
+      e.stopPropagation();if(!live)return;
+      addVote(t.id,"d"+b.dataset.v);
+      card.querySelectorAll(".debate-side").forEach(x=>x.classList.remove("picked"));b.classList.add("picked");
+    }));
+  }
+}
+// правильные пары задаются порядком массива left -> соответствующий элемент right по индексу
+function correctPair(t,i,rightText){return t.right[i]===rightText}
 
 function addVote(taskId,key){
   votes[taskId]=votes[taskId]||{};
@@ -303,85 +339,133 @@ function addVote(taskId,key){
   save();refreshCard(taskId);
 }
 
-/* ============ ОБНОВЛЕНИЕ СТАТИСТИКИ ============ */
+/* ============ СТАТИСТИКА ============ */
+function plural(n){const a=n%10,b=n%100;if(a===1&&b!==11)return"голос";if(a>=2&&a<=4&&(b<10||b>=20))return"голоса";return"голосов"}
 function refreshAll(){flatTasks.forEach(t=>refreshCard(t.id))}
 function refreshCard(id){
-  const card=document.querySelector(`.task-card[data-id="${id}"]`);
-  if(!card)return;
-  const v=votes[id]||{};
-  const total=Object.values(v).reduce((a,b)=>a+b,0);
-  card.querySelector(".total").textContent=total+(total%10===1&&total%100!==11?" голос":(total%10>=2&&total%10<=4&&(total%100<10||total%100>=20)?" голоса":" голосов"));
-  card.querySelector(".bar-fill").style.width=Math.min(100,total*8)+"%";
-  const t=flatTasks.find(x=>x.id===id);
-  if(t.type==="vote"){
-    const max=Math.max(1,...Object.keys(v).map(k=>v[k]));
-    card.querySelectorAll(".tally").forEach(el=>el.textContent=v["v"+el.dataset.t]||0);
-  }
+  document.querySelectorAll(`.task-card[data-id="${id}"]`).forEach(card=>{
+    const v=votes[id]||{},total=Object.values(v).reduce((a,b)=>a+b,0);
+    card.querySelector(".total").textContent=total+" "+plural(total);
+    card.querySelector(".bar-fill").style.width=Math.min(100,total*10)+"%";
+    const t=flatTasks.find(x=>x.id===id);
+    if(t.type==="vote")card.querySelectorAll(".tally").forEach(el=>el.textContent=v["v"+el.dataset.t]||0);
+  });
 }
 
-/* ============ КУРАТОР ============ */
+/* ============ РЕЖИМ КУРАТОРА ============ */
 const badge=document.getElementById("curatorBadge");
 const overlay=document.getElementById("lockOverlay");
-const nextBtn=document.getElementById("nextBtn");
-const leaveBtn=document.getElementById("leaveBtn");
+const nextFloat=document.getElementById("nextFloat");
 const resetBtn=document.getElementById("resetVotes");
 const ctrlHint=document.getElementById("ctrlHint");
 
 function openLock(){overlay.classList.add("show");document.getElementById("pwInput").focus()}
 function closeLock(){overlay.classList.remove("show");document.getElementById("pwInput").value="";document.getElementById("lockErr").textContent=""}
-
 document.getElementById("lockOk").addEventListener("click",tryUnlock);
 document.getElementById("pwInput").addEventListener("keydown",e=>{if(e.key==="Enter")tryUnlock()});
 document.getElementById("lockCancel").addEventListener("click",closeLock);
 function tryUnlock(){
-  if(document.getElementById("pwInput").value===CURATOR_PASSWORD){
-    curatorMode=true;closeLock();applyCuratorUI();
-  }else{document.getElementById("lockErr").textContent="Неверный пароль"}
+  if(document.getElementById("pwInput").value===CURATOR_PASSWORD){curatorMode=true;closeLock();applyCuratorUI()}
+  else document.getElementById("lockErr").textContent="Неверный пароль";
 }
-document.getElementById("exitCurator").addEventListener("click",()=>{curatorMode=false;applyCuratorUI()});
+document.getElementById("exitCurator").addEventListener("click",()=>{curatorMode=false;if(modal.classList.contains("show"))closeTask();applyCuratorUI()});
 
-function applyCuratorUI(){
-  badge.style.display=curatorMode?"block":"none";
-  nextBtn.disabled=!curatorMode;
-  leaveBtn.disabled=!curatorMode||!currentTaskId;
-  resetBtn.disabled=!curatorMode;
-  resetBtn.style.opacity=curatorMode?"1":".45";
-  resetBtn.style.cursor=curatorMode?"pointer":"not-allowed";
-  ctrlHint.textContent=curatorMode?(currentTaskId?"Активно задание. «Далее» — следующее, «Выйти» — закрыть.":"Ни одно задание не открыто. Нажмите «Перейти к следующему заданию»."):"Режим куратора выключен — переходы недоступны.";
-}
-
-nextBtn.addEventListener("click",()=>{
+function goNext(){
   if(!curatorMode)return;
   const idx=currentTaskId?flatTasks.findIndex(t=>t.id===currentTaskId):-1;
   const next=flatTasks[idx+1];
-  if(next){currentTaskId=next.id;save();renderBoard();applyCuratorUI();
-    document.querySelector(`.task-card[data-id="${next.id}"]`)?.scrollIntoView({behavior:"smooth",block:"center"});
-  }else{ctrlHint.textContent="Это было последнее задание 🎉";}
-});
-leaveBtn.addEventListener("click",()=>{if(!curatorMode)return;currentTaskId=null;save();renderBoard();applyCuratorUI()});
+  if(next)openTask(next.id);
+  else{ctrlHint.textContent="Это было последнее задание 🎉";closeTask()}
+}
+nextFloat.addEventListener("click",goNext);
+document.getElementById("nextInModal").addEventListener("click",goNext);
 resetBtn.addEventListener("click",()=>{if(!curatorMode)return;votes={};save();refreshAll()});
 
+function applyCuratorUI(){
+  badge.style.display=curatorMode?"block":"none";
+  nextFloat.style.display=curatorMode?"block":"none";
+  resetBtn.disabled=!curatorMode;resetBtn.style.opacity=curatorMode?"1":".45";resetBtn.style.cursor=curatorMode?"pointer":"not-allowed";
+  ctrlHint.textContent=curatorMode?(currentTaskId?"Активно задание в модальном окне. Клик по любой карточке — открыть её.":"Кликните по любому заданию на доске, чтобы открыть его командам."):"Режим куратора выключен.";
+}
+
 /* ============ ТАЙМЕР ============ */
-let sec=0,tick=null;
-const disp=document.getElementById("timeDisplay");
-function fmt(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+let sec=0,tick=null;const disp=document.getElementById("timeDisplay");
+const fmt=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
 document.getElementById("startTimer").onclick=()=>{if(tick)return;tick=setInterval(()=>{sec++;disp.textContent=fmt(sec)},1000)};
 document.getElementById("pauseTimer").onclick=()=>{clearInterval(tick);tick=null};
 document.getElementById("resetTimer").onclick=()=>{clearInterval(tick);tick=null;sec=0;disp.textContent="00:00"};
 
-/* ============ КОМАНДЫ (эмуляция подключения) ============ */
+/* ============ КОМАНДЫ: страница регистрации (#play) ============ */
+function isPlayerMode(){return location.hash==="#play"}
+
+function playerPage(){
+  document.body.innerHTML=`<div style="max-width:420px;margin:40px auto;padding:0 16px">
+    <div class="panel" style="text-align:center">
+      <h1 style="font-size:26px">🌐 Территория виртуальная</h1>
+      <p class="sub" style="margin:8px 0 18px">Представьтесь своей команде</p>
+      <input class="pw-input" id="pname" placeholder="Ваше имя">
+      <input class="pw-input" id="pteam" placeholder="Название команды" list="teamlist">
+      <datalist id="teamlist"></datalist>
+      <div class="lock-err" id="perr"></div>
+      <button class="btn primary" id="pjoin" style="width:100%">Присоединиться</button>
+      <p class="hint-text" style="margin-top:14px">После входа вы сможете голосовать в активном задании на экране куратора.</p>
+    </div>
+  </div>`;
+  const dl=document.getElementById("teamlist");
+  dl.innerHTML=[...new Set(teams.map(t=>t.name))].map(n=>`<option value="${n}">`).join("");
+  document.getElementById("pjoin").addEventListener("click",()=>{
+    const n=document.getElementById("pname").value.trim(),tm=document.getElementById("pteam").value.trim();
+    if(!n||!tm){document.getElementById("perr").textContent="Заполните имя и название команды";return}
+    let team=teams.find(x=>x.name.toLowerCase()===tm.toLowerCase());
+    if(!team){team={name:tm,members:[]};teams.push(team)}
+    if(!team.members.includes(n))team.members.push(n);
+    localStorage.setItem("tvMe",JSON.stringify({name:n,team:team.name}));
+    document.body.innerHTML=`<div style="max-width:420px;margin:60px auto;padding:0 16px"><div class="panel" style="text-align:center"><h2>Привет, ${n}! 👋</h2><p class="sub" style="margin-top:8px">Команда: <b>${team.name}</b><br>Ждите, пока куратор откроет задание — кнопки появятся здесь.</p><div id="phoneArea" style="margin-top:18px"></div></div></div>`;
+    startVoting();
+  });
+}
+
+function startVoting(){
+  const area=document.getElementById("phoneArea");
+  setInterval(()=>{
+    const s=JSON.parse(localStorage.getItem("tvBoardState")||"{}");
+    const t=flatTasks.find(x=>x.id===s.currentTaskId);
+    if(!t){area.innerHTML='<p class="hint-text">Сейчас нет активного задания…</p>';return}
+    if(area.dataset.task!==t.id){area.dataset.task=t.id;renderPhoneTask(area,t)}
+    else updatePhoneTally(area,t);
+  },1500);
+}
+function renderPhoneTask(area,t){
+  let h=`<h3 style="color:var(--accent);margin-bottom:8px">${t.section} · ${typeName(t.type)}</h3><p style="font-size:14px;margin-bottom:12px">${t.q}</p>`;
+  if(t.type==="vote")h+=t.opts.map((o,i)=>`<button class="btn ph-opt" data-k="v${i}" style="display:block;width:100%;margin:6px 0">${o}</button>`).join("");
+  else if(t.type==="debate")h+=`<button class="btn ph-opt" data-k="dL" style="display:block;width:100%;margin:6px 0">${t.left}</button><button class="btn ph-opt" data-k="dR" style="display:block;width:100%;margin:6px 0">${t.right}</button>`;
+  else if(t.type==="tf")h=t.statements.map((st,si)=>`<p style="font-size:13px;margin:10px 0 4px">${st}</p><button class="btn ph-opt small" data-k="tf${si}_1" style="margin-right:6px">✔</button><button class="btn ph-opt small" data-k="tf${si}_0">✘</button>`).join("");
+  else if(t.type==="sort")h='<p class="hint-text">Задание на порядок — обсуждайте устно, куратор отметит результат.</p>';
+  else if(t.type==="pairs")h='<p class="hint-text">Задание на пары — обсуждайте устно, куратор отметит результат.</p>';
+  h+='<div class="ph-tally" style="margin-top:10px"></div>';
+  area.innerHTML=h;
+  area.querySelectorAll(".ph-opt").forEach(b=>b.addEventListener("click",()=>{
+    const me=JSON.parse(localStorage.getItem("tvMe")||"{}");
+    const s=JSON.parse(localStorage.getItem("tvBoardState")||"{}");
+    const v=s.votes||{};const id=s.currentTaskId;if(!id)return;
+    v[id]=v[id]||{};v[id][b.dataset.k]=(v[id][b.dataset.k]||0)+1;s.votes=v;
+    localStorage.setItem("tvBoardState",JSON.stringify(s));
+    b.style.borderColor="var(--accent)";
+  }));
+}
+function updatePhoneTally(area,t){
+  const s=JSON.parse(localStorage.getItem("tvBoardState")||"{}");
+  const v=(s.votes||{})[t.id]||{};const total=Object.values(v).reduce((a,b)=>a+b,0);
+  const el=area.querySelector(".ph-tally");if(el)el.innerHTML=`<span class="hint-text">Всего ответов: ${total}</span>`;
+}
+
+/* ============ СПИСОК КОМАНД (для куратора) ============ */
 function renderTeams(){
   const ul=document.getElementById("teamList");
-  ul.innerHTML=[...teams].map(n=>`<li><span>${n}</span><span class="cnt">онлайн</span></li>`).join("");
-  document.getElementById("noTeams").style.display=teams.size?"none":"block";
+  ul.innerHTML=teams.map(t=>`<li><span>${t.name}</span><span class="cnt">${t.members.length}</span></li>`).join("");
+  document.getElementById("noTeams").style.display=teams.length?"none":"block";
 }
-// демонстрационное подключение команд по клику на QR (для теста)
-setInterval(()=>{
-  if(teams.size>=6)return;
-  const names=["Команда «Стрела»","Команда «Нептун»","Команда «Пиксель»","Команда «Гроза»","Команда «Феникс»","Команда «Атом»"];
-  const n=names.find(x=>!teams.has(x));
-  if(n){teams.add(n);save();renderTeams()}
-},15000);
+setInterval(renderTeams,2000);
 
 /* ============ QR ============ */
 function makeQR(){
@@ -390,12 +474,23 @@ function makeQR(){
   if(window.QRCode)QRCode.toCanvas(document.getElementById("qrcanvas"),url,{width:200,margin:1,color:{dark:"#7c4dff"}});
 }
 
+/* ============ СИНХРОНИЗАЦИЯ МЕЖДУ ВКЛАДКАМИ ============ */
+window.addEventListener("storage",e=>{
+  if(e.key!=="tvBoardState")return;
+  const s=JSON.parse(e.newValue||"{}");
+  votes=s.votes||{};teams=s.teams||[];
+  refreshAll();renderTeams();
+  if(modal.classList.contains("show")&&s.currentTaskId!==currentTaskId){
+    if(s.currentTaskId)openTask(s.currentTaskId);else closeTask();
+  }
+});
+
 /* ============ СТАРТ ============ */
 load();
-renderBoard();
-renderTeams();
-applyCuratorUI();
-makeQR();
+if(isPlayerMode()){playerPage()}
+else{
+  renderBoard();renderTeams();applyCuratorUI();makeQR();
+}
 </script>
 </body>
 </html>
