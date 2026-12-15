@@ -7,7 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#0a0014;--cyan:#00f0ff;--pink:#ff3ea5;--violet:#a855f7;--lime:#b6ff00;--glass:rgba(255,255,255,0.06);--gb:rgba(255,255,255,0.12)}
+:root{--bg:#0a0014;--cyan:#00f0ff;--pink:#ff3ea5;--violet:#a855f7;--lime:#b6ff00}
 html,body{height:100%}
 body{font-family:'Manrope',sans-serif;background:var(--bg);color:#fff;overflow:hidden}
 .bg-grid{position:fixed;inset:0;background-image:linear-gradient(rgba(168,85,247,0.08) 1px,transparent 1px),linear-gradient(90deg,rgba(168,85,247,0.08) 1px,transparent 1px);background-size:40px 40px;z-index:0;animation:gm 30s linear infinite}
@@ -41,7 +41,7 @@ body{font-family:'Manrope',sans-serif;background:var(--bg);color:#fff;overflow:h
 .board-center p{font-size:15px;color:rgba(255,255,255,0.6);line-height:1.6}
 .board-center .status-text{font-family:'Unbounded',sans-serif;font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--lime);margin-bottom:20px}
 .sidebar{display:flex;flex-direction:column;gap:14px;overflow-y:auto}
-.panel{background:var(--glass);backdrop-filter:blur(20px);border:1px solid var(--gb);border-radius:16px;padding:18px;flex-shrink:0}
+.panel{background:rgba(255,255,255,0.06);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.12);border-radius:16px;padding:18px;flex-shrink:0}
 .panel-title{font-family:'Unbounded',sans-serif;font-size:12px;font-weight:700;color:var(--cyan);margin-bottom:12px;letter-spacing:1px;text-transform:uppercase}
 .qr-panel{text-align:center}
 .qr-box{background:#fff;padding:10px;border-radius:14px;display:inline-block;margin-bottom:10px}
@@ -132,7 +132,7 @@ body{font-family:'Manrope',sans-serif;background:var(--bg);color:#fff;overflow:h
 <div class="panel">
 <div class="panel-title">📋 Инструкция</div>
 <div style="font-size:12px;color:rgba(255,255,255,0.7);line-height:1.7">
-<p>1. 🔐 Вход для куратора → пароль</p>
+<p>1. 🔐 Вход для куратора → пароль 0000</p>
 <p>2. «▶ Начать» → задание 1</p>
 <p>3. «⏭ Далее» (или клавиша →)</p>
 <p>4. «⏹ Завершить» → итоги</p>
@@ -216,25 +216,20 @@ const modalOverlay=document.getElementById('modalOverlay');
 const startScreen=document.getElementById('startScreen');
 const fc=document.getElementById('floatingControls');
 function toast(t){document.getElementById('toastText').textContent=t;const el=document.getElementById('toast');el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2500);}
-// QR
 const url=window.location.href;
 if(url.startsWith('http')){document.getElementById('qrCodeImg').src='https://api.qrserver.com/v1/create-qr-code/?size=130x130&margin=8&data='+encodeURIComponent(url);document.getElementById('startQrImg').src='https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=8&data='+encodeURIComponent(url);}
-// Presence
 if(useFirebase){const u=presenceRef.child(userId);u.set({online:true,lastSeen:Date.now()});u.onDisconnect().remove();setInterval(()=>u.update({lastSeen:Date.now()}),10000);presenceRef.on('value',s=>{const n=Date.now();const c=Object.values(s.val()||{}).filter(u=>n-(u.lastSeen||0)<30000).length;document.getElementById('onlineCount').textContent=Math.max(1,c);});}
-// Вход куратора
 document.getElementById('teacherBtn').addEventListener('click',()=>{
 const p=prompt('🔐 Пароль куратора:');
 if(p===TEACHER_PASSWORD){teacherAuth=true;startScreen.classList.remove('show');fc.classList.add('show');toast('✅ Добро пожаловать, куратор!');}
 else if(p!==null)toast('❌ Неверный пароль!');
 });
-// Действия
 function doStart(){if(!teacherAuth){toast('⚠️ Сначала войдите как куратор');return;}currentTask=0;votingOpen=true;showTask(0);updateButtons();if(useFirebase)sessionRef.set({currentTask:0,votingOpen:true,started:true});toast('🚀 Голосование начато!');}
 function doNext(){if(!teacherAuth)return;if(currentTask<TASKS.length-1){currentTask++;votingOpen=true;showTask(currentTask);updateButtons();if(useFirebase)sessionRef.update({currentTask:currentTask,votingOpen:true});}else doFinish();}
 function doFinish(){if(!teacherAuth)return;currentTask=TASKS.length;votingOpen=false;showFinal();updateButtons();if(useFirebase)sessionRef.update({currentTask:TASKS.length,votingOpen:false});}
 function doReset(){if(!teacherAuth){toast('⚠️ Сначала войдите как куратор');return;}const p=prompt('🔐 Пароль куратора:');if(p!==TEACHER_PASSWORD){if(p!==null)toast('❌ Неверный пароль!');return;}if(!confirm('Сбросить голосование?'))return;currentTask=-1;votingOpen=false;modalOverlay.classList.remove('show');document.getElementById('finalScreen').classList.remove('show');startScreen.classList.add('show');updateButtons();if(useFirebase)sessionRef.set({started:false,currentTask:-1,votingOpen:false});toast('✅ Сессия сброшена');}
 [['btnStart','fcStart',doStart],['btnNext','fcNext',doNext],['btnFinish','fcFinish',doFinish],['btnReset','fcReset',doReset]].forEach(([a,b,fn])=>{document.getElementById(a).addEventListener('click',fn);document.getElementById(b).addEventListener('click',fn);});
 document.addEventListener('keydown',e=>{if(teacherAuth&&e.key==='ArrowRight')doNext();});
-// Перетаскивание панели
 (function(){const h=document.getElementById('fcHandle');let d=false,ox=0,oy=0;const sp=JSON.parse(localStorage.getItem('fc_pos')||'null');if(sp){fc.style.left=sp.x+'px';fc.style.top=sp.y+'px';fc.style.bottom='auto';fc.style.transform='none';}
 function st(e){d=true;const r=fc.getBoundingClientRect();const x=e.touches?e.touches[0].clientX:e.clientX,y=e.touches?e.touches[0].clientY:e.clientY;ox=x-r.left;oy=y-r.top;if(e.cancelable)e.preventDefault();}
 function mv(e){if(!d)return;const x=e.touches?e.touches[0].clientX:e.clientX,y=e.touches?e.touches[0].clientY:e.clientY;fc.style.left=Math.max(5,Math.min(innerWidth-fc.offsetWidth-5,x-ox))+'px';fc.style.top=Math.max(5,Math.min(innerHeight-fc.offsetHeight-5,y-oy))+'px';fc.style.bottom='auto';fc.style.transform='none';}
@@ -243,7 +238,6 @@ h.addEventListener('mousedown',st);h.addEventListener('touchstart',st,{passive:f
 h.addEventListener('dblclick',()=>{localStorage.removeItem('fc_pos');fc.style.left='50%';fc.style.top='auto';fc.style.bottom='15px';fc.style.transform='translateX(-50%)';toast('✅ Панель в центре');});
 })();
 function updateButtons(){const bS=document.getElementById('btnStart'),bN=document.getElementById('btnNext'),bF=document.getElementById('btnFinish'),fS=document.getElementById('fcStart'),fN=document.getElementById('fcNext'),fF=document.getElementById('fcFinish');if(currentTask<0){bS.disabled=fS.disabled=false;bN.disabled=fN.disabled=true;bF.disabled=fF.disabled=true;}else if(currentTask<TASKS.length){bS.disabled=fS.disabled=true;bN.disabled=fN.disabled=!votingOpen;bF.disabled=fF.disabled=false;}else{bS.disabled=fS.disabled=true;bN.disabled=fN.disabled=true;bF.disabled=fF.disabled=true;}document.getElementById('fcTaskNum').textContent=currentTask>=0?currentTask+1:0;document.getElementById('fcTaskTotal').textContent=TASKS.length;}
-// Подписка на сессию (для студентов)
 if(useFirebase){sessionRef.on('value',s=>{const d=s.val();if(!teacherAuth){startScreen.classList.add('show');modalOverlay.classList.remove('show');return;}if(!d||!d.started)return;const nt=d.currentTask??-1,no=d.votingOpen??true;if(nt!==currentTask||no!==votingOpen){currentTask=nt;votingOpen=no;if(currentTask>=0&&currentTask<TASKS.length)showTask(currentTask);else if(currentTask>=TASKS.length){modalOverlay.classList.remove('show');showFinal();}updateButtons();}});
 votesRef.on('value',s=>{const all=s.val()||{};const tv=all['task_'+currentTask]||{};updateVotes(tv);const t=Object.keys(tv).length;document.getElementById('votesCount').textContent=t;document.getElementById('fcVoted').textContent=t;});}
 function showTask(i){const t=TASKS[i];if(!t)return;document.getElementById('modalBadge').textContent=t.badge;document.getElementById('modalTitle').textContent=t.title;document.getElementById('taskCount').textContent=i+1;document.getElementById('taskTotal').textContent=TASKS.length;document.getElementById('boardStatus').textContent='Задание '+(i+1)+' из '+TASKS.length;const od=document.getElementById('modalOptions');od.innerHTML='';t.options.forEach(o=>{const b=document.createElement('button');b.className='modal-option';b.innerHTML='<span class="option-text">'+o+'</span><span class="option-votes">⭐ <span class="vote-count" data-option="'+o+'">0</span></span>';b.addEventListener('click',()=>castVote(o));od.appendChild(b);});document.getElementById('modalResult').classList.remove('show');modalOverlay.classList.add('show');document.getElementById('modalProgress').style.width=((i+1)/TASKS.length*100)+'%';}
