@@ -7,16 +7,16 @@
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#0a0014;--cyan:#00f0ff;--pink:#ff3ea5;--violet:#a855f7;--lime:#b6ff00;--orange:#ff9f43}
+:root{--bg:#0a0014;--cyan:#00f0ff;--pink:#ff3ea5;--violet:#a855f7;--lime:#b6ff00}
 html,body{height:100%}
 body{font-family:'Manrope',sans-serif;background:var(--bg);color:#fff;overflow:hidden}
 .bg-grid{position:fixed;inset:0;background-image:linear-gradient(rgba(168,85,247,0.08) 1px,transparent 1px),linear-gradient(90deg,rgba(168,85,247,0.08) 1px,transparent 1px);background-size:40px 40px;z-index:0;animation:gm 30s linear infinite}
 @keyframes gm{from{background-position:0 0}to{background-position:40px 40px}}
 .bg-glow{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 20% 20%,rgba(255,62,165,0.15) 0%,transparent 50%),radial-gradient(ellipse at 80% 80%,rgba(0,240,255,0.12) 0%,transparent 50%)}
-.app{position:relative;z-index:1;display:grid;grid-template-columns:1fr 320px;height:100vh;gap:14px;padding:14px}
+.app{position:relative;z-index:1;display:grid;grid-template-columns:1fr 300px;height:100vh;gap:14px;padding:14px}
 .board-panel{display:flex;flex-direction:column;min-height:0}
 .board-header{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;background:linear-gradient(135deg,rgba(168,85,247,0.15),rgba(255,62,165,0.1));backdrop-filter:blur(20px);border:1px solid rgba(168,85,247,0.4);border-radius:14px;margin-bottom:12px;flex-wrap:wrap;gap:10px}
-.board-title{display:flex;align-items:center;gap:10px}
+.board-title{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
 .board-title .icon{font-size:26px;animation:pulse 2s ease-in-out infinite}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
 .board-title h1{font-family:'Unbounded',sans-serif;font-size:18px;font-weight:900;background:linear-gradient(135deg,var(--cyan),var(--pink),var(--violet));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
@@ -32,10 +32,10 @@ body{font-family:'Manrope',sans-serif;background:var(--bg);color:#fff;overflow:h
 .ctrl-btn.start{background:linear-gradient(135deg,var(--lime),var(--cyan))}
 .ctrl-btn.next{background:linear-gradient(135deg,var(--pink),var(--violet));color:#fff}
 .ctrl-btn.finish{background:rgba(255,255,255,0.1);color:#fff;border:1px solid rgba(255,255,255,0.2)}
-.board{flex:1;position:relative;background:linear-gradient(135deg,#1a0b2e 0%,#0f0520 100%);border:2px solid rgba(168,85,247,0.3);border-radius:18px;overflow-y:auto;padding:20px}
-.board-title-main{font-family:'Unbounded',sans-serif;font-size:16px;font-weight:900;color:var(--cyan);margin-bottom:15px;text-align:center;letter-spacing:2px;text-transform:uppercase}
-.rounds-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
-.round-card{background:rgba(255,255,255,0.04);border:2px solid rgba(168,85,247,0.3);border-radius:12px;padding:12px;cursor:pointer;transition:all 0.3s;text-align:center;position:relative;overflow:hidden}
+.board{flex:1;position:relative;background:linear-gradient(135deg,#1a0b2e 0%,#0f0520 100%);border:2px solid rgba(168,85,247,0.3);border-radius:18px;overflow-y:auto;padding:18px}
+.board-title-main{font-family:'Unbounded',sans-serif;font-size:15px;font-weight:900;color:var(--cyan);margin-bottom:14px;text-align:center;letter-spacing:2px;text-transform:uppercase}
+.rounds-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.round-card{background:rgba(255,255,255,0.04);border:2px solid rgba(168,85,247,0.3);border-radius:12px;padding:12px;cursor:pointer;transition:all 0.3s;text-align:center;position:relative}
 .round-card:hover{transform:translateY(-3px);border-color:var(--cyan);box-shadow:0 0 20px rgba(0,240,255,0.3)}
 .round-card.active{background:rgba(0,240,255,0.1);border-color:var(--cyan);box-shadow:0 0 25px rgba(0,240,255,0.4)}
 .round-card.done{background:rgba(182,255,0,0.08);border-color:var(--lime)}
@@ -49,10 +49,10 @@ body{font-family:'Manrope',sans-serif;background:var(--bg);color:#fff;overflow:h
 .qr-box{background:#fff;padding:8px;border-radius:12px;display:inline-block;margin-bottom:8px}
 .qr-box img{display:block;width:120px;height:120px}
 .qr-hint{font-size:10px;color:rgba(255,255,255,0.5)}
-.voters-list{max-height:200px;overflow-y:auto;font-size:12px}
+.voters-list{max-height:220px;overflow-y:auto;font-size:12px}
 .voter-item{padding:6px 10px;background:rgba(0,240,255,0.08);border-radius:8px;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center}
 .voter-item .name{color:var(--cyan);font-weight:700}
-.voter-item .vote{color:var(--lime);font-weight:800}
+.voter-item .vote{color:var(--lime);font-weight:800;font-size:11px}
 .modal-overlay{position:fixed;inset:0;background:rgba(10,0,20,0.92);backdrop-filter:blur(10px);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px}
 .modal-overlay.show{display:flex}
 .modal{background:linear-gradient(135deg,rgba(26,11,46,0.98),rgba(15,5,32,0.98));border:2px solid rgba(168,85,247,0.5);border-radius:22px;padding:30px;max-width:700px;width:100%;max-height:85vh;overflow-y:auto}
@@ -89,7 +89,7 @@ body{font-family:'Manrope',sans-serif;background:var(--bg);color:#fff;overflow:h
 .kurator-badge{position:fixed;top:10px;right:10px;padding:6px 14px;background:linear-gradient(135deg,var(--lime),var(--cyan));color:#0a0014;border-radius:999px;font-size:11px;font-weight:800;z-index:1500;display:none;text-transform:uppercase;letter-spacing:1px}
 .kurator-badge.show{display:block}
 @media (max-width:1000px){body{overflow:auto}.app{grid-template-columns:1fr;height:auto}.sidebar{order:-1}.board{min-height:60vh}}
-@media (max-width:600px){.app{padding:8px}.modal{padding:20px}.rounds-grid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}.round-card{padding:10px}.round-card .num{font-size:18px}}
+@media (max-width:600px){.app{padding:8px}.modal{padding:20px}.rounds-grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}.round-card{padding:10px}.round-card .num{font-size:18px}}
 </style>
 </head>
 <body>
@@ -99,10 +99,10 @@ body{font-family:'Manrope',sans-serif;background:var(--bg);color:#fff;overflow:h
 <div class="app">
 <div class="board-panel">
 <div class="board-header">
-<div class="board-title"><span class="icon">🛡️</span><div><h1>ТЕРРИТОРИЯ ВИРТУАЛЬНАЯ</h1><div class="sub">Кураторский час · Live</div></div></div>
+<div class="board-title" id="boardTitle"><span class="icon">🛡️</span><div><h1>ТЕРРИТОРИЯ ВИРТУАЛЬНАЯ</h1><div class="sub">Двойной клик → пароль куратора</div></div></div>
 <div class="stats">
 <div class="stat-chip">👥 <span id="onlineCount">1</span> online</div>
-<div class="stat-chip pink">📊 <span id="votesCount">0</span> голосов</div>
+<div class="stat-chip pink">📊 <span id="votesCount">0</span></div>
 <div class="stat-chip lime">📝 <span id="taskCount">0</span>/<span id="taskTotal">0</span></div>
 </div>
 <div class="ctrl-btns">
@@ -113,7 +113,7 @@ body{font-family:'Manrope',sans-serif;background:var(--bg);color:#fff;overflow:h
 </div>
 </div>
 <div class="board">
-<div class="board-title-main">🎯 Выберите раунд</div>
+<div class="board-title-main">🎯 Все раунды · кликните для запуска</div>
 <div class="rounds-grid" id="roundsGrid"></div>
 </div>
 </div>
@@ -130,18 +130,18 @@ body{font-family:'Manrope',sans-serif;background:var(--bg);color:#fff;overflow:h
 </div>
 </div>
 <div class="panel">
-<div class="panel-title">📋 Инструкция</div>
+<div class="panel-title">📋 Как играть</div>
 <div style="font-size:11px;color:rgba(255,255,255,0.7);line-height:1.6">
-<p>1. 🔐 Куратор → пароль 0000</p>
-<p>2. Клик по раунду → задание</p>
-<p>3. Все голосуют на телефонах</p>
-<p>4. Видно кто проголосовал</p>
-<p>5. «⏭ Далее» → следующий раунд</p>
+<p>🔐 Куратор: двойной клик по заголовку → 0000</p>
+<p>👆 Клик по раунду → задание у всех</p>
+<p>📱 Студенты голосуют на телефонах</p>
+<p>👥 Справа видно кто проголосовал</p>
+<p>➡️ «⏭ Далее» или клавиша →</p>
 </div>
 </div>
 </div>
 </div>
-<!-- ВВОД ИМЕНИ (для студентов) -->
+<!-- ВВОД ИМЕНИ (только для студентов) -->
 <div class="name-overlay" id="nameOverlay">
 <h2>👋 Привет!</h2>
 <p>Введите ваше имя, чтобы участвовать в голосовании</p>
@@ -204,6 +204,7 @@ if(!userId){userId='user_'+Math.random().toString(36).substr(2,9);localStorage.s
 let useFirebase=false,sessionRef=null,votesRef=null,presenceRef=null;
 try{if(typeof firebase!=='undefined'){firebase.initializeApp(firebaseConfig);const db=firebase.database();sessionRef=db.ref('voting_session');votesRef=db.ref('votes');presenceRef=db.ref('presence');useFirebase=true;}}catch(e){console.warn(e);}
 const modalOverlay=document.getElementById('modalOverlay');
+const nameOverlay=document.getElementById('nameOverlay');
 function toast(t){document.getElementById('toastText').textContent=t;const el=document.getElementById('toast');el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2500);}
 // QR
 const url=window.location.href;
@@ -217,23 +218,18 @@ const card=document.createElement('div');
 card.className='round-card';
 if(i===currentTask)card.classList.add('active');
 if(i<currentTask)card.classList.add('done');
-card.innerHTML=`<div class="num">${i+1}</div><div class="type">${t.badge.split('·')[0].trim()}</div><div class="badge">${t.type==='quiz'?'❓':t.type==='situation'?'🎭':'👁️'}</div>`;
-card.addEventListener('click',()=>{
-if(!kuratorAuth){toast('⚠️ Только куратор может выбирать раунд');return;}
-if(i===currentTask&&votingOpen)return;
-currentTask=i;votingOpen=true;
-showTask(i);updateButtons();
-if(useFirebase)sessionRef.update({currentTask:i,votingOpen:true});
-});
+card.innerHTML='<div class="num">'+(i+1)+'</div><div class="type">'+t.badge.split('·')[0].trim()+'</div><div class="badge">'+(t.type==='quiz'?'❓':t.type==='situation'?'🎭':'👁️')+'</div>';
+card.addEventListener('click',()=>openRound(i));
 grid.appendChild(card);
 });
 document.getElementById('taskTotal').textContent=TASKS.length;
 }
 renderRounds();
-// Ввод имени
-const nameOverlay=document.getElementById('nameOverlay');
+// Ввод имени (только для студентов, куратор пропускает)
 const savedName=localStorage.getItem('voting_user_name');
-if(savedName){userName=savedName;nameOverlay.style.display='none';}
+const isKurator=localStorage.getItem('kurator_mode')==='true';
+if(isKurator){kuratorAuth=true;document.getElementById('kuratorBadge').classList.add('show');nameOverlay.style.display='none';userName='Куратор';}
+else if(savedName){userName=savedName;nameOverlay.style.display='none';}
 else{nameOverlay.classList.add('show');}
 document.getElementById('nameSubmit').addEventListener('click',()=>{
 const n=document.getElementById('nameInput').value.trim();
@@ -247,9 +243,9 @@ document.getElementById('nameInput').addEventListener('keydown',e=>{if(e.key==='
 // Присутствие
 if(useFirebase){
 const u=presenceRef.child(userId);
-u.set({online:true,lastSeen:Date.now(),name:userName||'Аноним'});
+u.set({online:true,lastSeen:Date.now(),name:userName||'Аноним',kurator:kuratorAuth});
 u.onDisconnect().remove();
-setInterval(()=>u.update({lastSeen:Date.now(),name:userName||'Аноним'}),10000);
+setInterval(()=>u.update({lastSeen:Date.now(),name:userName||'Аноним',kurator:kuratorAuth}),10000);
 presenceRef.on('value',s=>{
 const n=Date.now();
 const c=Object.values(s.val()||{}).filter(u=>n-(u.lastSeen||0)<30000).length;
@@ -257,21 +253,46 @@ document.getElementById('onlineCount').textContent=Math.max(1,c);
 });
 }
 // Вход куратора (двойной клик по заголовку)
-document.querySelector('.board-title').style.cursor='pointer';
-document.querySelector('.board-title').addEventListener('dblclick',()=>{
+let clickCount=0,clickTimer=null;
+document.getElementById('boardTitle').addEventListener('click',()=>{
+clickCount++;
+clearTimeout(clickTimer);
+if(clickCount>=2){
+clickCount=0;
 const p=prompt('🔐 Пароль куратора:');
 if(p===TEACHER_PASSWORD){
 kuratorAuth=true;
+localStorage.setItem('kurator_mode','true');
 document.getElementById('kuratorBadge').classList.add('show');
+nameOverlay.classList.remove('show');
+nameOverlay.style.display='none';
+userName='Куратор';
 toast('✅ Режим куратора активирован');
 renderRounds();updateButtons();
 }else if(p!==null)toast('❌ Неверный пароль');
+}else{
+clickTimer=setTimeout(()=>{clickCount=0;},400);
+}
 });
+// Открыть раунд
+function openRound(i){
+if(!kuratorAuth){
+// Студент пытается кликнуть — просим имя если не введено
+if(!userName){nameOverlay.classList.add('show');return;}
+toast('⚠️ Раунд откроет куратор');
+return;
+}
+if(i===currentTask&&votingOpen)return;
+currentTask=i;votingOpen=true;
+showTask(i);updateButtons();
+if(useFirebase)sessionRef.update({currentTask:i,votingOpen:true,started:true});
+toast('🎯 Раунд '+(i+1)+' открыт!');
+}
 // Кнопки управления
-function doStart(){if(!kuratorAuth){toast('⚠️ Сначала войдите как куратор (двойной клик по заголовку)');return;}currentTask=0;votingOpen=true;showTask(0);updateButtons();if(useFirebase)sessionRef.set({currentTask:0,votingOpen:true,started:true});toast('🚀 Голосование начато!');}
-function doNext(){if(!kuratorAuth)return;if(currentTask<TASKS.length-1){currentTask++;votingOpen=true;showTask(currentTask);updateButtons();if(useFirebase)sessionRef.update({currentTask:currentTask,votingOpen:true});}else doFinish();}
+function doStart(){if(!kuratorAuth){toast('⚠️ Сначала войдите как куратор (двойной клик по заголовку)');return;}openRound(0);}
+function doNext(){if(!kuratorAuth)return;if(currentTask<TASKS.length-1){openRound(currentTask+1);}else doFinish();}
 function doFinish(){if(!kuratorAuth)return;currentTask=TASKS.length;votingOpen=false;showFinal();updateButtons();if(useFirebase)sessionRef.update({currentTask:TASKS.length,votingOpen:false});}
-function doReset(){if(!kuratorAuth){toast('⚠️ Только куратор');return;}const p=prompt('🔐 Пароль куратора:');if(p!==TEACHER_PASSWORD){if(p!==null)toast('❌ Неверный пароль');return;}if(!confirm('Сбросить голосование?'))return;currentTask=-1;votingOpen=false;modalOverlay.classList.remove('show');document.getElementById('finalScreen').classList.remove('show');updateButtons();if(useFirebase)sessionRef.set({started:false,currentTask:-1,votingOpen:false});toast('✅ Сессия сброшена');}
+function doReset(){if(!kuratorAuth){toast('⚠️ Только куратор');return;}const p=prompt('🔐 Пароль куратора:');if(p!==TEACHER_PASSWORD){if(p!==null)toast('❌ Неверный пароль');return;}if(!confirm('Сбросить голосование?'))return;currentTask=-1;votingOpen=false;modalOverlay.classList.remove('show');document.getElementById('finalScreen').classList.remove('show');renderRounds();updateButtons();if(useFirebase)sessionRef.set({started:false,currentTask:-1,votingOpen:false});toast('✅ Сессия сброшена');}
 [['btnStart',doStart],['btnNext',doNext],['btnFinish',doFinish],['btnReset',doReset]].forEach(([id,fn])=>document.getElementById(id).addEventListener('click',fn));
 document.addEventListener('keydown',e=>{if(kuratorAuth&&e.key==='ArrowRight')doNext();});
 function updateButtons(){
@@ -321,10 +342,9 @@ document.getElementById('modalProgress').style.width=((i+1)/TASKS.length*100)+'%
 }
 function castVote(o){
 if(!votingOpen||currentTask<0)return;
+if(!userName){nameOverlay.classList.add('show');return;}
 if(useFirebase){
-votesRef.child('task_'+currentTask).child(userId).set({option:o,name:userName||'Аноним',ts:Date.now()});
-}else{
-localStorage.setItem('vote_task_'+currentTask+'_'+userId,o);
+votesRef.child('task_'+currentTask).child(userId).set({option:o,name:userName,ts:Date.now()});
 }
 toast('✅ Голос учтён!');
 document.querySelectorAll('.modal-option').forEach(b=>{
@@ -348,12 +368,9 @@ document.querySelectorAll('.vote-count').forEach(el=>{el.textContent=counts[el.d
 document.getElementById('votedCount').textContent=tot;
 document.getElementById('votesCount').textContent=tot;
 document.getElementById('votersTotal').textContent=tot;
-// Список проголосовавших
 const vl=document.getElementById('votersList');
 if(voters.length===0){vl.innerHTML='<div style="color:rgba(255,255,255,0.4);font-size:11px;text-align:center;padding:10px">Пока никто не голосовал</div>';}
-else{
-vl.innerHTML=voters.map(v=>'<div class="voter-item"><span class="name">'+escapeHtml(v.name)+'</span><span class="vote">'+escapeHtml(v.vote)+'</span></div>').join('');
-}
+else{vl.innerHTML=voters.map(v=>'<div class="voter-item"><span class="name">'+escapeHtml(v.name)+'</span><span class="vote">'+escapeHtml(v.vote)+'</span></div>').join('');}
 if(!votingOpen&&tot>0){
 let mx=0,w=null;
 Object.entries(counts).forEach(([o,n])=>{if(n>mx){mx=n;w=o;}});
