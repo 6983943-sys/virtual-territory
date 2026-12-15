@@ -3,19 +3,254 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🛡️ Территория виртуальная · Интерактивное голосование</title>
+<title>🛡️ Территория виртуальная</title>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-:root {
-  --bg: #0a0014; --cyan: #00f0ff; --pink: #ff3ea5; --violet: #a855f7;
-  --lime: #b6…alScreen').classList.add('show');
-  document.getElementById('boardStatus').textContent = 'Завершено';
-  document.querySelector('.board-center h2').innerHTML = 'Голосование <span class="italic">завершено</span>';
-}
-document.getElementById('modalClose').addEventListener('click', () => { modalOverlay.classList.remove('show'); });
-// ===== ИНИЦИАЛИЗАЦИЯ =====
-document.getElementById('taskTotal').textContent = TASKS.length;
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0a0014;--cyan:#00f0ff;--pink:#ff3ea5;--violet:#a855f7;--lime:#b6ff00;--glass:rgba(255,255,255,0.06);--gb:rgba(255,255,255,0.12)}
+html,body{height:100%}
+body{font-family:'Manrope',sans-serif;background:var(--bg);color:#fff;overflow:hidden}
+.bg-grid{position:fixed;inset:0;background-image:linear-gradient(rgba(168,85,247,0.08) 1px,transparent 1px),linear-gradient(90deg,rgba(168,85,247,0.08) 1px,transparent 1px);background-size:40px 40px;z-index:0;animation:gm 30s linear infinite}
+@keyframes gm{from{background-position:0 0}to{background-position:40px 40px}}
+.bg-glow{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 20% 20%,rgba(255,62,165,0.15) 0%,transparent 50%),radial-gradient(ellipse at 80% 80%,rgba(0,240,255,0.12) 0%,transparent 50%)}
+.app{position:relative;z-index:1;display:grid;grid-template-columns:1fr 340px;height:100vh;gap:16px;padding:16px}
+.board-panel{display:flex;flex-direction:column;min-height:0}
+.board-header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:linear-gradient(135deg,rgba(168,85,247,0.15),rgba(255,62,165,0.1));backdrop-filter:blur(20px);border:1px solid rgba(168,85,247,0.4);border-radius:16px;margin-bottom:14px;flex-wrap:wrap;gap:10px}
+.board-title{display:flex;align-items:center;gap:12px}
+.board-title .icon{font-size:28px;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+.board-title h1{font-family:'Unbounded',sans-serif;font-size:19px;font-weight:900;background:linear-gradient(135deg,var(--cyan),var(--pink),var(--violet));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.board-title .sub{font-size:10px;color:rgba(255,255,255,0.4);letter-spacing:2px;text-transform:uppercase}
+.stats{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stat-chip{padding:6px 14px;background:rgba(0,240,255,0.1);border:1px solid rgba(0,240,255,0.3);border-radius:999px;font-size:12px;font-weight:700;color:var(--cyan)}
+.stat-chip.pink{background:rgba(255,62,165,0.1);border-color:rgba(255,62,165,0.3);color:var(--pink)}
+.stat-chip.lime{background:rgba(182,255,0,0.1);border-color:rgba(182,255,0,0.3);color:var(--lime)}
+.ctrl-btns{display:flex;gap:8px;flex-wrap:wrap}
+.ctrl-btn{padding:8px 18px;background:linear-gradient(135deg,var(--cyan),var(--violet));color:#0a0014;border:none;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer;transition:all 0.2s;font-family:inherit;letter-spacing:1px;text-transform:uppercase}
+.ctrl-btn:hover{transform:translateY(-2px)}
+.ctrl-btn:disabled{opacity:0.4;cursor:not-allowed;transform:none}
+.ctrl-btn.start{background:linear-gradient(135deg,var(--lime),var(--cyan))}
+.ctrl-btn.next{background:linear-gradient(135deg,var(--pink),var(--violet));color:#fff}
+.ctrl-btn.finish{background:rgba(255,255,255,0.1);color:#fff;border:1px solid rgba(255,255,255,0.2)}
+.board{flex:1;position:relative;background:linear-gradient(135deg,#1a0b2e 0%,#0f0520 100%);border:2px solid rgba(168,85,247,0.3);border-radius:20px;display:flex;align-items:center;justify-content:center}
+.board-center{text-align:center;padding:40px;max-width:600px}
+.board-center .big-icon{font-size:110px;margin-bottom:25px;animation:floaty 3s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-15px)}}
+.board-center h2{font-family:'Unbounded',sans-serif;font-size:30px;font-weight:900;margin-bottom:15px;background:linear-gradient(135deg,var(--cyan),var(--pink));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.board-center h2 .italic{font-style:italic;font-weight:400}
+.board-center p{font-size:15px;color:rgba(255,255,255,0.6);line-height:1.6}
+.board-center .status-text{font-family:'Unbounded',sans-serif;font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--lime);margin-bottom:20px}
+.sidebar{display:flex;flex-direction:column;gap:14px;overflow-y:auto}
+.panel{background:var(--glass);backdrop-filter:blur(20px);border:1px solid var(--gb);border-radius:16px;padding:18px;flex-shrink:0}
+.panel-title{font-family:'Unbounded',sans-serif;font-size:12px;font-weight:700;color:var(--cyan);margin-bottom:12px;letter-spacing:1px;text-transform:uppercase}
+.qr-panel{text-align:center}
+.qr-box{background:#fff;padding:10px;border-radius:14px;display:inline-block;margin-bottom:10px}
+.qr-box img{display:block;width:130px;height:130px}
+.qr-hint{font-size:11px;color:rgba(255,255,255,0.5)}
+.modal-overlay{position:fixed;inset:0;background:rgba(10,0,20,0.92);backdrop-filter:blur(10px);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.show{display:flex}
+.modal{background:linear-gradient(135deg,rgba(26,11,46,0.98),rgba(15,5,32,0.98));border:2px solid rgba(168,85,247,0.5);border-radius:24px;padding:35px;max-width:720px;width:100%;max-height:80vh;overflow-y:auto}
+.modal-header{text-align:center;margin-bottom:25px}
+.modal-badge{display:inline-block;padding:6px 16px;background:rgba(0,240,255,0.15);border:1px solid rgba(0,240,255,0.4);border-radius:999px;font-size:11px;font-weight:700;color:var(--cyan);letter-spacing:2px;text-transform:uppercase;margin-bottom:15px}
+.modal-title{font-family:'Unbounded',sans-serif;font-size:clamp(22px,3.5vw,30px);font-weight:900;background:linear-gradient(135deg,var(--cyan),var(--pink));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;line-height:1.25;margin-bottom:12px}
+.modal-progress{height:6px;background:rgba(255,255,255,0.1);border-radius:999px;overflow:hidden;margin-bottom:20px}
+.modal-progress-bar{height:100%;background:linear-gradient(90deg,var(--cyan),var(--pink),var(--violet));transition:width 0.5s ease;border-radius:999px}
+.modal-options{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+.modal-option{padding:16px 22px;background:rgba(255,255,255,0.05);border:2px solid rgba(255,255,255,0.1);border-radius:14px;cursor:pointer;transition:all 0.3s;font-size:15px;font-weight:600;color:#fff;text-align:left;font-family:inherit;display:flex;justify-content:space-between;align-items:center}
+.modal-option:hover:not(.disabled){background:rgba(0,240,255,0.1);border-color:var(--cyan)}
+.modal-option.selected{background:rgba(0,240,255,0.2);border-color:var(--cyan)}
+.modal-option.winner{background:rgba(182,255,0,0.2);border-color:var(--lime)}
+.modal-option.disabled{pointer-events:none;opacity:0.7}
+.option-text{flex:1}
+.option-votes{font-size:20px;font-weight:900;color:var(--lime)}
+.modal-result{margin-top:15px;padding:18px;background:rgba(182,255,0,0.1);border:1px solid rgba(182,255,0,0.4);border-radius:14px;display:none}
+.modal-result.show{display:block}
+.modal-result h4{font-family:'Unbounded',sans-serif;color:var(--lime);margin-bottom:10px;font-size:17px}
+.modal-result p{color:rgba(255,255,255,0.85);line-height:1.6;font-size:14px}
+.modal-result .law{margin-top:12px;padding:10px 14px;background:rgba(0,0,0,0.3);border-left:3px solid var(--lime);font-family:'Consolas',monospace;font-size:12px;color:var(--lime)}
+.start-screen{position:fixed;inset:0;background:rgba(10,0,20,0.95);backdrop-filter:blur(20px);z-index:2000;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:40px}
+.start-screen.show{display:flex}
+.start-screen .big-qr{background:#fff;padding:20px;border-radius:20px;box-shadow:0 0 60px rgba(0,240,255,0.5);margin-bottom:30px}
+.start-screen .big-qr img{width:240px;height:240px;display:block}
+.start-screen h2{font-family:'Unbounded',sans-serif;font-size:clamp(26px,5vw,40px);font-weight:900;background:linear-gradient(135deg,var(--lime),var(--cyan));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:15px}
+.start-screen p{font-size:16px;color:rgba(255,255,255,0.8);margin-bottom:8px}
+.start-screen .waiting-text{font-family:'Unbounded',sans-serif;font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--lime);margin-top:25px;animation:pulse 2s ease-in-out infinite}
+.teacher-btn{position:absolute;bottom:20px;right:20px;padding:10px 20px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);border-radius:999px;color:rgba(255,255,255,0.6);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;z-index:2001}
+.teacher-btn:hover{background:rgba(255,255,255,0.2);color:#fff}
+.floating-controls{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:rgba(10,0,20,0.97);backdrop-filter:blur(20px);border:2px solid rgba(168,85,247,0.6);border-radius:18px;padding:10px 16px;z-index:3000;display:none;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;box-shadow:0 0 40px rgba(168,85,247,0.5);max-width:95vw}
+.floating-controls.show{display:flex}
+.fc-handle{cursor:grab;user-select:none;font-size:11px;color:var(--pink);text-transform:uppercase;letter-spacing:2px;font-weight:800;padding:4px 8px;background:rgba(255,62,165,0.1);border-radius:8px}
+.fc-handle:active{cursor:grabbing}
+.fc-info{font-size:12px;font-weight:700;color:var(--cyan)}
+.fc-info b{color:var(--lime);font-size:15px}
+.fc-sep{width:1px;height:22px;background:rgba(255,255,255,0.15)}
+.final-screen{position:fixed;inset:0;background:rgba(10,0,20,0.95);backdrop-filter:blur(20px);z-index:2000;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:40px}
+.final-screen.show{display:flex}
+.final-icon{font-size:110px;margin-bottom:25px;animation:floaty 3s ease-in-out infinite}
+.final-title{font-family:'Unbounded',sans-serif;font-size:clamp(32px,6vw,50px);font-weight:900;background:linear-gradient(135deg,var(--lime),var(--cyan));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:20px}
+.final-text{font-size:17px;color:rgba(255,255,255,0.8);margin-bottom:35px;max-width:700px;line-height:1.6}
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-200px);background:linear-gradient(135deg,var(--pink),var(--violet));color:#fff;padding:14px 28px;border-radius:999px;font-weight:800;font-size:14px;z-index:9999;transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+@media (max-width:1000px){body{overflow:auto}.app{grid-template-columns:1fr;height:auto}.sidebar{order:-1}.board{min-height:60vh}}
+@media (max-width:600px){.app{padding:10px}.modal{padding:22px}.start-screen .big-qr img{width:190px;height:190px}.floating-controls{padding:8px 10px;gap:6px}.floating-controls .ctrl-btn{font-size:10px;padding:6px 12px}.fc-info,.fc-sep{display:none}}
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+<div class="app">
+<div class="board-panel">
+<div class="board-header">
+<div class="board-title"><span class="icon">🛡️</span><div><h1>ТЕРРИТОРИЯ ВИРТУАЛЬНАЯ</h1><div class="sub">Кураторский час · Live</div></div></div>
+<div class="stats">
+<div class="stat-chip">👥 <span id="onlineCount">1</span> online</div>
+<div class="stat-chip pink">📊 <span id="votesCount">0</span> голосов</div>
+<div class="stat-chip lime">📝 <span id="taskCount">0</span>/<span id="taskTotal">0</span></div>
+</div>
+<div class="ctrl-btns">
+<button class="ctrl-btn start" id="btnStart">▶ Начать</button>
+<button class="ctrl-btn next" id="btnNext" disabled>⏭ Далее</button>
+<button class="ctrl-btn finish" id="btnFinish" disabled>⏹ Завершить</button>
+<button class="ctrl-btn finish" id="btnReset">🔄 Сброс</button>
+</div>
+</div>
+<div class="board">
+<div class="board-center">
+<div class="big-icon">🛡️</div>
+<div class="status-text" id="boardStatus">Ожидание запуска</div>
+<h2>Голосование <span class="italic">готово</span></h2>
+<p>Нажмите «▶ Начать», чтобы запустить первое задание.</p>
+</div>
+</div>
+</div>
+<div class="sidebar">
+<div class="panel qr-panel">
+<div class="panel-title">📱 Присоединиться</div>
+<div class="qr-box"><img src="" alt="QR" id="qrCodeImg"></div>
+<div class="qr-hint">Отсканируйте QR-код телефоном</div>
+</div>
+<div class="panel">
+<div class="panel-title">📋 Инструкция</div>
+<div style="font-size:12px;color:rgba(255,255,255,0.7);line-height:1.7">
+<p>1. 🔐 Вход для куратора → пароль</p>
+<p>2. «▶ Начать» → задание 1</p>
+<p>3. «⏭ Далее» (или клавиша →)</p>
+<p>4. «⏹ Завершить» → итоги</p>
+<p>5. «🔄 Сброс» → новая группа</p>
+</div>
+</div>
+</div>
+</div>
+<div class="start-screen" id="startScreen">
+<div class="big-qr"><img src="" alt="QR" id="startQrImg"></div>
+<h2>Добро пожаловать!</h2>
+<p>Отсканируйте QR-код, чтобы присоединиться</p>
+<p style="font-size:13px;opacity:0.6">Тема: Безопасный Интернет и цифровая ответственность</p>
+<div class="waiting-text">⏳ Ожидание участников...</div>
+<button class="teacher-btn" id="teacherBtn">🔐 Вход для куратора</button>
+</div>
+<div class="modal-overlay" id="modalOverlay">
+<div class="modal">
+<div class="modal-header">
+<div class="modal-badge" id="modalBadge">Задание 1</div>
+<h2 class="modal-title" id="modalTitle">Загрузка...</h2>
+</div>
+<div class="modal-progress"><div class="modal-progress-bar" id="modalProgress" style="width:0%"></div></div>
+<div class="modal-options" id="modalOptions"></div>
+<div class="modal-result" id="modalResult">
+<h4 id="resultTitle">🏆 Выбор группы</h4>
+<p id="resultText"></p>
+<div class="law" id="resultLaw" style="display:none"></div>
+</div>
+<div style="font-size:13px;color:rgba(255,255,255,0.6)">Проголосовало: <b id="votedCount" style="color:var(--cyan)">0</b></div>
+</div>
+</div>
+<div class="floating-controls" id="floatingControls">
+<div class="fc-handle" id="fcHandle">⠿ Куратор</div>
+<div class="fc-sep"></div>
+<div class="fc-info">📝 <b id="fcTaskNum">0</b>/<span id="fcTaskTotal">0</span> · 👥 <b id="fcVoted">0</b></div>
+<div class="fc-sep"></div>
+<button class="ctrl-btn start" id="fcStart">▶ Начать</button>
+<button class="ctrl-btn next" id="fcNext" disabled>⏭ Далее</button>
+<button class="ctrl-btn finish" id="fcFinish" disabled>⏹ Завершить</button>
+<button class="ctrl-btn finish" id="fcReset">🔄 Сброс</button>
+</div>
+<div class="final-screen" id="finalScreen">
+<div class="final-icon">🏆</div>
+<h1 class="final-title">Голосование завершено!</h1>
+<p class="final-text">Все задания выполнены. Обсудите результаты с куратором.</p>
+<button class="ctrl-btn start" onclick="location.reload()">🔄 Начать заново</button>
+</div>
+<div class="toast" id="toast"><span id="toastText"></span></div>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<script>
+const firebaseConfig={apiKey:"AIzaSyB1LjFlueYVdN9iIck8UuGEatWf3GewgeA",authDomain:"umniki-board.firebaseapp.com",databaseURL:"https://umniki-board-default-rtdb.europe-west1.firebasedatabase.app",projectId:"umniki-board",storageBucket:"umniki-board.firebasestorage.app",messagingSenderId:"291878848891",appId:"1:291878848891:web:b8afc09c7add4d3f52d5de"};
+const TEACHER_PASSWORD='0000';
+const TASKS=[
+{badge:'Квиз · Правда или миф',title:'Искусственный интеллект умеет чувствовать эмоции',options:['ПРАВДА','МИФ'],correct:'МИФ',explain:'ИИ имитирует понимание эмоций, но не испытывает их.'},
+{badge:'Квиз · Правда или миф',title:'Алгоритм соцсетей может влиять на ваше настроение',options:['ПРАВДА','МИФ'],correct:'ПРАВДА',explain:'Контент, подобранный алгоритмом, меняет эмоциональное состояние за 15 минут.'},
+{badge:'Квиз · Правда или миф',title:'Дипфейк можно отличить от реального видео невооружённым глазом',options:['ПРАВДА','МИФ'],correct:'МИФ',explain:'Современные дипфейки неотличимы для 70% людей без проверки.'},
+{badge:'Квиз · Правда или миф',title:'Если вы удалили переписку, она исчезла навсегда',options:['ПРАВДА','МИФ'],correct:'МИФ',explain:'Данные хранятся на серверах, в бэкапах, у собеседника.'},
+{badge:'Квиз · Правда или миф',title:'Нейросеть может написать дипломную работу',options:['ПРАВДА','МИФ'],correct:'ПРАВДА',explain:'Но ответственность за ошибки и плагиат — на авторе.'},
+{badge:'Квиз · Правда или миф',title:'Голос человека можно клонировать по 3 секундам записи',options:['ПРАВДА','МИФ'],correct:'ПРАВДА',explain:'Технологии вроде ElevenLabs клонируют голос по короткому фрагменту.'},
+{badge:'Квиз · Правда или миф',title:'Если фото выложено в соцсеть, его нельзя полностью удалить',options:['ПРАВДА','МИФ'],correct:'ПРАВДА',explain:'Скриншоты, кэш, репосты — след остаётся навсегда.'},
+{badge:'Квиз · Правда или миф',title:'ИИ может заменить портного или дизайнера',options:['ПРАВДА','МИФ'],correct:'МИФ',explain:'ИИ генерирует эскизы, но не шьёт и не чувствует моду.'},
+{badge:'Ситуация · Дипфейк друга',title:'В группе выложили видео, где Алина оскорбляет преподавателя. Алина этого не делала. Что делать?',options:['Удалить видео и молчать','Записать опровержение','Обратиться к куратору','Найти автора и наказать'],correct:['Записать опровержение','Обратиться к куратору'],explain:'Главное — зафиксировать факт и обратиться к взрослым.',law:'ст. 178, 179, 189 УК РБ; Закон РБ № 99-З'},
+{badge:'Ситуация · ИИ нарисовал — я сшила',title:'Студентка сшила платье по эскизу нейросети и указала: «Мой дизайн». Честно ли это?',options:['Да, она вложила труд','Нет, автор — нейросеть','Нужно указать, что использован ИИ'],correct:'Нужно указать, что использован ИИ',explain:'Честность — часть бренда. Укажите роль ИИ.',law:'Постановление Совмина РБ № 149 от 15.03.2021'},
+{badge:'Ситуация · Группа-ловушка',title:'Незнакомец предлагает подписаться на группу с фото студентов без разрешения. Что делать?',options:['Подписаться и посмотреть','Сообщить куратору','Написать в поддержку соцсети','Проигнорировать'],correct:['Сообщить куратору','Написать в поддержку соцсети'],explain:'Фото без согласия — нарушение закона.',law:'ст. 130 УК РБ; Закон РБ № 455-З'},
+{badge:'Ситуация · ИИ-помощник',title:'Студент копирует текст ChatGPT, меняет пару слов и сдаёт. Это обман?',options:['Нет, это инструмент','Да, это плагиат','Зависит от честности'],correct:'Зависит от честности',explain:'ИИ — инструмент. Сдавать машинный текст как свой — обман.',law:'Кодекс РБ об образовании, ст. 39'},
+{badge:'Дипфейк или правда?',title:'Фото студента в аудитории',options:['Реальное','Сгенерировано ИИ'],correct:'Реальное',explain:'Признак: естественный свет, детали фона.'},
+{badge:'Дипфейк или правда?',title:'Фото знаменитости в несуществующем месте',options:['Реальное','Сгенерировано ИИ'],correct:'Сгенерировано ИИ',explain:'Признак: странные тени, лишние пальцы.'},
+{badge:'Дипфейк или правда?',title:'Скриншот переписки',options:['Реальное','Сгенерировано ИИ'],correct:'Реальное',explain:'Признак: стандартный интерфейс мессенджера.'},
+{badge:'Дипфейк или правда?',title:'Портрет человека, которого не существует',options:['Реальное','Сгенерировано ИИ'],correct:'Сгенерировано ИИ',explain:'Признак: слишком идеальная кожа, симметрия.'},
+{badge:'Дипфейк или правда?',title:'Фото платья из реального показа',options:['Реальное','Сгенерировано ИИ'],correct:'Реальное',explain:'Признак: ткань, складки, модель.'},
+{badge:'Дипфейк или правда?',title:'Фото платья, которого нет в коллекции',options:['Реальное','Сгенерировано ИИ'],correct:'Сгенерировано ИИ',explain:'Признак: невозможные складки, размытые детали.'}
+];
+let currentTask=-1,votingOpen=false,teacherAuth=false;
+let userId=localStorage.getItem('voting_user_id');
+if(!userId){userId='user_'+Math.random().toString(36).substr(2,9);localStorage.setItem('voting_user_id',userId);}
+let useFirebase=false,sessionRef=null,votesRef=null,presenceRef=null;
+try{if(typeof firebase!=='undefined'){firebase.initializeApp(firebaseConfig);const db=firebase.database();sessionRef=db.ref('voting_session');votesRef=db.ref('votes');presenceRef=db.ref('presence');useFirebase=true;}}catch(e){console.warn(e);}
+const modalOverlay=document.getElementById('modalOverlay');
+const startScreen=document.getElementById('startScreen');
+const fc=document.getElementById('floatingControls');
+function toast(t){document.getElementById('toastText').textContent=t;const el=document.getElementById('toast');el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2500);}
+// QR
+const url=window.location.href;
+if(url.startsWith('http')){document.getElementById('qrCodeImg').src='https://api.qrserver.com/v1/create-qr-code/?size=130x130&margin=8&data='+encodeURIComponent(url);document.getElementById('startQrImg').src='https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=8&data='+encodeURIComponent(url);}
+// Presence
+if(useFirebase){const u=presenceRef.child(userId);u.set({online:true,lastSeen:Date.now()});u.onDisconnect().remove();setInterval(()=>u.update({lastSeen:Date.now()}),10000);presenceRef.on('value',s=>{const n=Date.now();const c=Object.values(s.val()||{}).filter(u=>n-(u.lastSeen||0)<30000).length;document.getElementById('onlineCount').textContent=Math.max(1,c);});}
+// Вход куратора
+document.getElementById('teacherBtn').addEventListener('click',()=>{
+const p=prompt('🔐 Пароль куратора:');
+if(p===TEACHER_PASSWORD){teacherAuth=true;startScreen.classList.remove('show');fc.classList.add('show');toast('✅ Добро пожаловать, куратор!');}
+else if(p!==null)toast('❌ Неверный пароль!');
+});
+// Действия
+function doStart(){if(!teacherAuth){toast('⚠️ Сначала войдите как куратор');return;}currentTask=0;votingOpen=true;showTask(0);updateButtons();if(useFirebase)sessionRef.set({currentTask:0,votingOpen:true,started:true});toast('🚀 Голосование начато!');}
+function doNext(){if(!teacherAuth)return;if(currentTask<TASKS.length-1){currentTask++;votingOpen=true;showTask(currentTask);updateButtons();if(useFirebase)sessionRef.update({currentTask:currentTask,votingOpen:true});}else doFinish();}
+function doFinish(){if(!teacherAuth)return;currentTask=TASKS.length;votingOpen=false;showFinal();updateButtons();if(useFirebase)sessionRef.update({currentTask:TASKS.length,votingOpen:false});}
+function doReset(){if(!teacherAuth){toast('⚠️ Сначала войдите как куратор');return;}const p=prompt('🔐 Пароль куратора:');if(p!==TEACHER_PASSWORD){if(p!==null)toast('❌ Неверный пароль!');return;}if(!confirm('Сбросить голосование?'))return;currentTask=-1;votingOpen=false;modalOverlay.classList.remove('show');document.getElementById('finalScreen').classList.remove('show');startScreen.classList.add('show');updateButtons();if(useFirebase)sessionRef.set({started:false,currentTask:-1,votingOpen:false});toast('✅ Сессия сброшена');}
+[['btnStart','fcStart',doStart],['btnNext','fcNext',doNext],['btnFinish','fcFinish',doFinish],['btnReset','fcReset',doReset]].forEach(([a,b,fn])=>{document.getElementById(a).addEventListener('click',fn);document.getElementById(b).addEventListener('click',fn);});
+document.addEventListener('keydown',e=>{if(teacherAuth&&e.key==='ArrowRight')doNext();});
+// Перетаскивание панели
+(function(){const h=document.getElementById('fcHandle');let d=false,ox=0,oy=0;const sp=JSON.parse(localStorage.getItem('fc_pos')||'null');if(sp){fc.style.left=sp.x+'px';fc.style.top=sp.y+'px';fc.style.bottom='auto';fc.style.transform='none';}
+function st(e){d=true;const r=fc.getBoundingClientRect();const x=e.touches?e.touches[0].clientX:e.clientX,y=e.touches?e.touches[0].clientY:e.clientY;ox=x-r.left;oy=y-r.top;if(e.cancelable)e.preventDefault();}
+function mv(e){if(!d)return;const x=e.touches?e.touches[0].clientX:e.clientX,y=e.touches?e.touches[0].clientY:e.clientY;fc.style.left=Math.max(5,Math.min(innerWidth-fc.offsetWidth-5,x-ox))+'px';fc.style.top=Math.max(5,Math.min(innerHeight-fc.offsetHeight-5,y-oy))+'px';fc.style.bottom='auto';fc.style.transform='none';}
+function en(){if(!d)return;d=false;const r=fc.getBoundingClientRect();localStorage.setItem('fc_pos',JSON.stringify({x:r.left,y:r.top}));}
+h.addEventListener('mousedown',st);h.addEventListener('touchstart',st,{passive:false});document.addEventListener('mousemove',mv);document.addEventListener('touchmove',mv,{passive:false});document.addEventListener('mouseup',en);document.addEventListener('touchend',en);
+h.addEventListener('dblclick',()=>{localStorage.removeItem('fc_pos');fc.style.left='50%';fc.style.top='auto';fc.style.bottom='15px';fc.style.transform='translateX(-50%)';toast('✅ Панель в центре');});
+})();
+function updateButtons(){const bS=document.getElementById('btnStart'),bN=document.getElementById('btnNext'),bF=document.getElementById('btnFinish'),fS=document.getElementById('fcStart'),fN=document.getElementById('fcNext'),fF=document.getElementById('fcFinish');if(currentTask<0){bS.disabled=fS.disabled=false;bN.disabled=fN.disabled=true;bF.disabled=fF.disabled=true;}else if(currentTask<TASKS.length){bS.disabled=fS.disabled=true;bN.disabled=fN.disabled=!votingOpen;bF.disabled=fF.disabled=false;}else{bS.disabled=fS.disabled=true;bN.disabled=fN.disabled=true;bF.disabled=fF.disabled=true;}document.getElementById('fcTaskNum').textContent=currentTask>=0?currentTask+1:0;document.getElementById('fcTaskTotal').textContent=TASKS.length;}
+// Подписка на сессию (для студентов)
+if(useFirebase){sessionRef.on('value',s=>{const d=s.val();if(!teacherAuth){startScreen.classList.add('show');modalOverlay.classList.remove('show');return;}if(!d||!d.started)return;const nt=d.currentTask??-1,no=d.votingOpen??true;if(nt!==currentTask||no!==votingOpen){currentTask=nt;votingOpen=no;if(currentTask>=0&&currentTask<TASKS.length)showTask(currentTask);else if(currentTask>=TASKS.length){modalOverlay.classList.remove('show');showFinal();}updateButtons();}});
+votesRef.on('value',s=>{const all=s.val()||{};const tv=all['task_'+currentTask]||{};updateVotes(tv);const t=Object.keys(tv).length;document.getElementById('votesCount').textContent=t;document.getElementById('fcVoted').textContent=t;});}
+function showTask(i){const t=TASKS[i];if(!t)return;document.getElementById('modalBadge').textContent=t.badge;document.getElementById('modalTitle').textContent=t.title;document.getElementById('taskCount').textContent=i+1;document.getElementById('taskTotal').textContent=TASKS.length;document.getElementById('boardStatus').textContent='Задание '+(i+1)+' из '+TASKS.length;const od=document.getElementById('modalOptions');od.innerHTML='';t.options.forEach(o=>{const b=document.createElement('button');b.className='modal-option';b.innerHTML='<span class="option-text">'+o+'</span><span class="option-votes">⭐ <span class="vote-count" data-option="'+o+'">0</span></span>';b.addEventListener('click',()=>castVote(o));od.appendChild(b);});document.getElementById('modalResult').classList.remove('show');modalOverlay.classList.add('show');document.getElementById('modalProgress').style.width=((i+1)/TASKS.length*100)+'%';}
+function castVote(o){if(!votingOpen||currentTask<0)return;if(useFirebase)votesRef.child('task_'+currentTask).child(userId).set(o);toast('✅ Голос учтён!');document.querySelectorAll('.modal-option').forEach(b=>{b.classList.remove('selected');if(b.querySelector('.option-text').textContent===o)b.classList.add('selected');});}
+function updateVotes(tv){if(currentTask<0)return;const t=TASKS[currentTask];if(!t)return;const c={};t.options.forEach(o=>c[o]=0);Object.values(tv).forEach(v=>{if(c[v]!==undefined)c[v]++;});const tot=Object.values(c).reduce((a,b)=>a+b,0);document.querySelectorAll('.vote-count').forEach(el=>{el.textContent=c[el.dataset.option]||0;});document.getElementById('votedCount').textContent=tot;if(!votingOpen&&tot>0){let mx=0,w=null;Object.entries(c).forEach(([o,n])=>{if(n>mx){mx=n;w=o;}});document.querySelectorAll('.modal-option').forEach(b=>{b.classList.add('disabled');const ot=b.querySelector('.option-text').textContent;const win=Array.isArray(t.correct)?t.correct.includes(ot):ot===t.correct;if(win)b.classList.add('winner');});document.getElementById('resultTitle').textContent='🏆 Выбор группы: '+w;document.getElementById('resultText').textContent=t.explain;const le=document.getElementById('resultLaw');if(t.law){le.textContent='⚖️ '+t.law;le.style.display='block';}else le.style.display='none';document.getElementById('modalResult').classList.add('show');document.getElementById('boardStatus').textContent='Голосование завершено';}}
+function showFinal(){modalOverlay.classList.remove('show');document.getElementById('finalScreen').classList.add('show');document.getElementById('boardStatus').textContent='Завершено';}
+document.getElementById('taskTotal').textContent=TASKS.length;
 startScreen.classList.add('show');
 updateButtons();
 </script>
