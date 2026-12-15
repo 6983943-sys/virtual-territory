@@ -276,39 +276,6 @@ body { font-family: 'Manrope', sans-serif; background: var(--bg); color: #fff; o
   display: flex; align-items: center; gap: 10px;
 }
 .toast.show { transform: translateX(-50%) translateY(0); }
-/* ===== МОДАЛКА ПАРОЛЯ ===== */
-.password-overlay {
-  position: fixed; inset: 0; background: rgba(10,0,20,0.95);
-  backdrop-filter: blur(15px); z-index: 3000;
-  display: none; align-items: center; justify-content: center; padding: 20px;
-}
-.password-overlay.show { display: flex; animation: fadeIn 0.3s ease; }
-.password-modal {
-  background: linear-gradient(135deg, rgba(26,11,46,0.98), rgba(15,5,32,0.98));
-  border: 2px solid rgba(168,85,247,0.5); border-radius: 20px;
-  padding: 35px 40px; max-width: 420px; width: 100%;
-  box-shadow: 0 0 60px rgba(168,85,247,0.4);
-  animation: modalIn 0.4s cubic-bezier(0.34,1.56,0.64,1); text-align: center;
-}
-.password-modal h3 {
-  font-family: 'Unbounded', sans-serif; font-size: 20px; font-weight: 900;
-  background: linear-gradient(135deg, var(--cyan), var(--pink));
-  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-  margin-bottom: 8px;
-}
-.password-modal p { font-size: 13px; color: rgba(255,255,255,0.6); margin-bottom: 20px; }
-.password-input {
-  width: 100%; padding: 14px 16px; background: rgba(0,0,0,0.4);
-  border: 2px solid rgba(168,85,247,0.4); border-radius: 12px;
-  color: #fff; font-size: 18px; font-family: 'Consolas', monospace;
-  letter-spacing: 4px; text-align: center; outline: none;
-  transition: all 0.2s; margin-bottom: 16px;
-}
-.password-input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(0,240,255,0.2); }
-.password-input::placeholder { color: rgba(255,255,255,0.3); letter-spacing: 2px; font-size: 14px; }
-.password-actions { display: flex; gap: 10px; justify-content: center; }
-.password-actions .ctrl-btn { padding: 10px 22px; font-size: 13px; }
-.password-error { color: var(--pink); font-size: 13px; margin-bottom: 12px; min-height: 18px; font-weight: 700; }
 @media (max-width: 1000px) {
   body { overflow: auto; }
   .app { grid-template-columns: 1fr; height: auto; min-height: 100vh; }
@@ -324,7 +291,6 @@ body { font-family: 'Manrope', sans-serif; background: var(--bg); color: #fff; o
   .modal { padding: 25px 20px; }
   .modal-title { font-size: 22px; }
   .start-screen .big-qr img { width: 200px; height: 200px; }
-  .password-modal { padding: 25px 20px; }
 }
 </style>
 </head>
@@ -390,19 +356,6 @@ body { font-family: 'Manrope', sans-serif; background: var(--bg); color: #fff; o
   <p style="font-size: 14px; opacity: 0.6;">Тема: Безопасный Интернет и цифровая ответственность</p>
   <div class="waiting-text">⏳ Ожидание участников...</div>
   <button class="teacher-btn" id="teacherBtn">🔐 Вход для куратора</button>
-</div>
-<!-- МОДАЛКА ПАРОЛЯ -->
-<div class="password-overlay" id="passwordOverlay">
-  <div class="password-modal">
-    <h3 id="passwordTitle">🔐 Пароль куратора</h3>
-    <p id="passwordSubtitle">Введите пароль для доступа</p>
-    <input type="password" class="password-input" id="passwordInput" placeholder="• • • •" autocomplete="off">
-    <div class="password-error" id="passwordError"></div>
-    <div class="password-actions">
-      <button class="ctrl-btn finish" id="passwordCancel">Отмена</button>
-      <button class="ctrl-btn start" id="passwordSubmit">Войти</button>
-    </div>
-  </div>
 </div>
 <!-- МОДАЛЬНОЕ ОКНО ЗАДАНИЯ -->
 <div class="modal-overlay" id="modalOverlay">
@@ -520,7 +473,6 @@ let currentTask = -1;
 let votingOpen = false;
 let myVote = null;
 let teacherAuthenticated = false;
-let pendingPasswordAction = null;
 let userId = localStorage.getItem('voting_user_id');
 if (!userId) { userId = 'user_' + Math.random().toString(36).substr(2, 9); localStorage.setItem('voting_user_id', userId); }
 let useFirebase = false, db = null, sessionRef = null, votesRef = null, presenceRef = null;
@@ -542,56 +494,11 @@ const btnFinish = document.getElementById('btnFinish');
 const btnReset = document.getElementById('btnReset');
 const startScreen = document.getElementById('startScreen');
 const teacherBtn = document.getElementById('teacherBtn');
-const passwordOverlay = document.getElementById('passwordOverlay');
-const passwordInput = document.getElementById('passwordInput');
-const passwordTitle = document.getElementById('passwordTitle');
-const passwordSubtitle = document.getElementById('passwordSubtitle');
-const passwordError = document.getElementById('passwordError');
-const passwordSubmit = document.getElementById('passwordSubmit');
-const passwordCancel = document.getElementById('passwordCancel');
 function showToast(text) {
   document.getElementById('toastText').textContent = text;
   toast.classList.add('show');
   setTimeout(() => toast.classList.remove('show'), 2500);
 }
-// ===== МОДАЛКА ПАРОЛЯ =====
-function openPasswordModal(title, subtitle, actionCallback) {
-  passwordTitle.textContent = title;
-  passwordSubtitle.textContent = subtitle;
-  passwordInput.value = '';
-  passwordError.textContent = '';
-  pendingPasswordAction = actionCallback;
-  passwordOverlay.classList.add('show');
-  setTimeout(() => passwordInput.focus(), 100);
-}
-function closePasswordModal() {
-  passwordOverlay.classList.remove('show');
-  pendingPasswordAction = null;
-}
-function submitPassword() {
-  const pw = passwordInput.value;
-  console.log('🔐 Проверка пароля...');
-  if (pw === TEACHER_PASSWORD) {
-    console.log('✅ Пароль верный');
-    closePasswordModal();
-    if (pendingPasswordAction) pendingPasswordAction();
-  } else {
-    console.log('❌ Пароль неверный, введено:', pw);
-    passwordError.textContent = '❌ Неверный пароль!';
-    passwordInput.value = '';
-    passwordInput.focus();
-  }
-}
-passwordSubmit.addEventListener('click', submitPassword);
-passwordCancel.addEventListener('click', closePasswordModal);
-passwordInput.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') submitPassword();
-  if (e.key === 'Escape') closePasswordModal();
-});
-passwordOverlay.addEventListener('click', (e) => {
-  if (e.target === passwordOverlay) closePasswordModal();
-});
-// ===== QR =====
 function updateQR() {
   const url = document.getElementById('qrUrlInput').value.trim() || window.location.href;
   if (url && url.startsWith('http')) {
@@ -602,6 +509,8 @@ function updateQR() {
     document.getElementById('startQrImg').src = 'https://api.qrserver.com/v1/create-qr-code/?size=250x250&margin=8&data=' + encodeURIComponent('https://github.com');
   }
 }
+const savedUrl = localStorage.getItem('board_public_url');
+if (savedUrl) document.getElementById('qrUrlInput').value = savedUrl;
 if (window.location.href.startsWith('http')) document.getElementById('qrUrlInput').value = window.location.href;
 updateQR();
 document.getElementById('regenBtn').addEventListener('click', () => {
@@ -612,7 +521,6 @@ document.getElementById('regenBtn').addEventListener('click', () => {
   } else { showToast('⚠️ Введите ссылку https://...'); }
   updateQR();
 });
-// ===== ПРИСУТСТВИЕ =====
 if (useFirebase) {
   const userRef = presenceRef.child(userId);
   userRef.set({ online: true, lastSeen: Date.now() });
@@ -627,23 +535,26 @@ if (useFirebase) {
 }
 // ===== ВХОД КУРАТОРА =====
 teacherBtn.addEventListener('click', () => {
-  console.log('🔓 Нажата кнопка "Вход для куратора"');
-  openPasswordModal('🔐 Вход для куратора', 'Введите пароль для доступа к управлению', () => {
+  const password = prompt('🔐 Пароль куратора:');
+  if (password === TEACHER_PASSWORD) {
     teacherAuthenticated = true;
     startScreen.classList.remove('show');
-    console.log('✅ Стартовый экран закрыт. teacherAuthenticated = true');
     showToast('✅ Добро пожаловать, куратор!');
-  });
+  } else if (password !== null) {
+    showToast('❌ Неверный пароль!');
+  }
 });
 // ===== КНОПКИ УПРАВЛЕНИЯ =====
 btnStart.addEventListener('click', () => {
-  if (!teacherAuthenticated) { showToast('⚠️ Сначала войдите как куратор (🔐)'); return; }
+  if (!teacherAuthenticated) { showToast('⚠️ Сначала войдите как куратор'); return; }
   currentTask = 0;
   votingOpen = true;
   myVote = null;
   showTask(0);
   updateButtons();
-  if (useFirebase) sessionRef.set({ currentTask: 0, votingOpen: true, started: true });
+  if (useFirebase) {
+    sessionRef.set({ currentTask: 0, votingOpen: true, started: true });
+  }
   showToast('🚀 Голосование начато!');
 });
 btnNext.addEventListener('click', () => {
@@ -670,23 +581,21 @@ btnFinish.addEventListener('click', () => {
   if (useFirebase) sessionRef.update({ currentTask: TASKS.length, votingOpen: false });
 });
 btnReset.addEventListener('click', () => {
-  if (!teacherAuthenticated) { showToast('⚠️ Сначала войдите как куратор (🔐)'); return; }
-  openPasswordModal('🔄 Сброс голосования', 'Введите пароль для подтверждения сброса', () => {
-    if (!confirm('Сбросить голосование? Все увидят экран ожидания.')) return;
-    currentTask = -1;
-    votingOpen = false;
-    myVote = null;
-    modalOverlay.classList.remove('show');
-    document.getElementById('finalScreen').classList.remove('show');
-    startScreen.classList.add('show');
-    updateButtons();
-    if (useFirebase) {
-      sessionRef.set({ started: false, currentTask: -1, votingOpen: false })
-        .then(() => showToast('✅ Сессия сброшена'));
-    } else {
-      showToast('✅ Сессия сброшена');
-    }
-  });
+  if (!teacherAuthenticated) { showToast('⚠️ Сначала войдите как куратор'); return; }
+  const pw = prompt('🔐 Пароль куратора:');
+  if (pw !== TEACHER_PASSWORD) { if (pw !== null) showToast('❌ Неверный пароль!'); return; }
+  if (!confirm('Сбросить голосование? Все увидят экран ожидания.')) return;
+  currentTask = -1;
+  votingOpen = false;
+  myVote = null;
+  modalOverlay.classList.remove('show');
+  document.getElementById('finalScreen').classList.remove('show');
+  startScreen.classList.add('show');
+  updateButtons();
+  if (useFirebase) {
+    sessionRef.set({ started: false, currentTask: -1, votingOpen: false })
+      .then(() => showToast('✅ Сессия сброшена'));
+  }
 });
 function updateButtons() {
   if (currentTask < 0) {
@@ -697,21 +606,24 @@ function updateButtons() {
     btnStart.disabled = true; btnNext.disabled = true; btnFinish.disabled = true; btnReset.disabled = false;
   }
 }
-// ===== ПОДПИСКА НА СЕССИЮ (работает у ВСЕХ: и куратор, и студенты) =====
+// ===== ПОДПИСКА НА СЕССИЮ (БЛОКИРУЕТ МОДАЛКУ ДО ВХОДА КУРАТОРА) =====
 if (useFirebase) {
   sessionRef.on('value', (snapshot) => {
     const data = snapshot.val();
-    if (!data || !data.started) {
-      // Сессия не начата — студент видит стартовый экран
-      if (!teacherAuthenticated) {
-        startScreen.classList.add('show');
-        modalOverlay.classList.remove('show');
-      }
+    // КРИТИЧЕСКИ ВАЖНО: если куратор не вошёл — НЕ показываем модалку!
+    if (!teacherAuthenticated) {
+      startScreen.classList.add('show');
+      modalOverlay.classList.remove('show');
       document.getElementById('boardStatus').textContent = 'Ожидание запуска';
       document.querySelector('.board-center h2').innerHTML = 'Голосование <span class="italic">готово</span>';
       return;
     }
-    // Сессия начата — скрываем стартовый экран у всех
+    if (!data || !data.started) {
+      startScreen.classList.add('show');
+      modalOverlay.classList.remove('show');
+      document.getElementById('boardStatus').textContent = 'Ожидание запуска';
+      return;
+    }
     startScreen.classList.remove('show');
     const newTask = data.currentTask ?? -1;
     const newOpen = data.votingOpen ?? true;
@@ -741,7 +653,7 @@ function showTask(taskIdx) {
   if (!task) return;
   document.getElementById('modalBadge').textContent = task.badge;
   document.getElementById('modalTitle').textContent = task.title;
-  document.getElementById('modalText').textContent = '';
+  document.getElementById('modalText').textContent = task.explain || '';
   document.getElementById('taskCount').textContent = taskIdx + 1;
   document.getElementById('taskTotal').textContent = TASKS.length;
   document.getElementById('boardStatus').textContent = `Задание ${taskIdx + 1} из ${TASKS.length}`;
@@ -819,9 +731,8 @@ document.getElementById('modalClose').addEventListener('click', () => {
 });
 // ===== ИНИЦИАЛИЗАЦИЯ =====
 document.getElementById('taskTotal').textContent = TASKS.length;
-startScreen.classList.add('show');
+startScreen.classList.add('show'); // ВСЕГДА показываем стартовый экран
 updateButtons();
-console.log('🛡️ Доска загружена. Версия с модалкой пароля.');
 </script>
 </body>
 </html>
