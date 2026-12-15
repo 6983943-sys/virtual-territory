@@ -106,8 +106,9 @@ body { font-family: 'Manrope', sans-serif; background: var(--bg); color: #fff; o
 .board-center h2 .italic { font-style: italic; font-weight: 400; }
 .board-center p { font-size: 16px; color: rgba(255,255,255,0.6); line-height: 1.6; }
 .board-center .status-text {
-  font-family: 'Unbounded', sans-serif; font-size: 14px; letter-spacing: 3px;
-  text-transform: uppercase; color: var(--lime); margin-bottom: 20px;
+  font-family: 'Unbounded', sans-serif; font-size: 14px;
+  letter-spacing: 3px; text-transform: uppercase;
+  color: var(--lime); margin-bottom: 20px;
 }
 .sidebar { display: flex; flex-direction: column; gap: 14px; overflow-y: auto; padding-right: 4px; }
 .sidebar::-webkit-scrollbar { width: 6px; }
@@ -311,6 +312,7 @@ body { font-family: 'Manrope', sans-serif; background: var(--bg); color: #fff; o
         <button class="ctrl-btn start" id="btnStart">▶ Начать</button>
         <button class="ctrl-btn next" id="btnNext" disabled>⏭ Далее</button>
         <button class="ctrl-btn finish" id="btnFinish" disabled>⏹ Завершить</button>
+        <button class="ctrl-btn finish" id="btnReset">🔄 Сброс</button>
       </div>
     </div>
     <div class="board">
@@ -482,6 +484,7 @@ const toast = document.getElementById('toast');
 const btnStart = document.getElementById('btnStart');
 const btnNext = document.getElementById('btnNext');
 const btnFinish = document.getElementById('btnFinish');
+const btnReset = document.getElementById('btnReset');
 const startScreen = document.getElementById('startScreen');
 function showToast(text) {
   document.getElementById('toastText').textContent = text;
@@ -552,13 +555,28 @@ btnFinish.addEventListener('click', () => {
   if (useFirebase) sessionRef.update({ currentTask: TASKS.length, votingOpen: false });
   else { currentTask = TASKS.length; votingOpen = false; showFinal(); }
 });
+btnReset.addEventListener('click', () => {
+  const pw = prompt('🔐 Пароль куратора:');
+  if (pw !== TEACHER_PASSWORD) { if (pw !== null) showToast('❌ Неверный пароль!'); return; }
+  if (!confirm('Сбросить голосование? Все увидят экран ожидания.')) return;
+  if (useFirebase) {
+    sessionRef.set({ started: false, currentTask: -1, votingOpen: false })
+      .then(() => showToast('✅ Сессия сброшена'));
+  } else {
+    currentTask = -1; votingOpen = false; myVote = null;
+    modalOverlay.classList.remove('show');
+    document.getElementById('finalScreen').classList.remove('show');
+    startScreen.classList.add('show');
+    updateButtons();
+  }
+});
 function updateButtons() {
   if (currentTask < 0) {
-    btnStart.disabled = false; btnNext.disabled = true; btnFinish.disabled = true;
+    btnStart.disabled = false; btnNext.disabled = true; btnFinish.disabled = true; btnReset.disabled = false;
   } else if (currentTask < TASKS.length) {
-    btnStart.disabled = true; btnNext.disabled = !votingOpen; btnFinish.disabled = false;
+    btnStart.disabled = true; btnNext.disabled = !votingOpen; btnFinish.disabled = false; btnReset.disabled = false;
   } else {
-    btnStart.disabled = true; btnNext.disabled = true; btnFinish.disabled = true;
+    btnStart.disabled = true; btnNext.disabled = true; btnFinish.disabled = true; btnReset.disabled = false;
   }
 }
 if (useFirebase) {
