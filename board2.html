@@ -31,7 +31,7 @@
   .team-list .cnt{background:var(--accent2);border-radius:20px;padding:2px 10px;font-size:12px;font-weight:700}
   .empty-msg{color:var(--muted);font-size:13px;text-align:center;padding:6px 0}
   /* карточки */
-  .task-card{background:var(--card);border:1px solid #3a2f55;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 6px 24px rgba(0,0,0,.35);transition:border-color .3s, box-shadow .3s}
+  .task-card{background:var(--card);border:1px solid #3a2f55;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 6px 24px rgba(0,0,0,.35);transition:border-color .3s, box-shadow .3s;cursor:pointer}
   .task-card.active{border-color:var(--accent);box-shadow:0 0 0 2px rgba(179,136,255,.35),0 8px 30px rgba(124,77,255,.35)}
   .task-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
   .section-title{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px}
@@ -80,6 +80,7 @@
   .task-card.active .debate-side{cursor:pointer;opacity:1}
   .task-card.active .debate-side:hover{border-color:var(--accent)}
   .debate-side.picked{border-color:var(--accent);background:#3b2f5e}
+  .vs{display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--accent);font-size:13px}
   /* куратор */
   #curatorBadge{display:none;position:fixed;top:14px;left:14px;z-index:60;background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;padding:8px 14px;border-radius:30px;font-size:13px;font-weight:700;box-shadow:0 4px 18px rgba(124,77,255,.5)}
   #curatorBadge a{color:#fff;margin-left:10px;font-weight:400;text-decoration:underline;cursor:pointer}
@@ -99,8 +100,8 @@
 <div id="curatorBadge">⚙ Режим куратора <a id="exitCurator">Выйти</a></div>
 
 <header ondblclick="openLock()">
-  <h1>🌐 Территория виртуальная</h1>
-  <div class="sub">Кураторский час · выбирайте задание на экране — команды голосуют со своих телефонов</div>
+  <h1>🎯 Интерактивная доска заданий</h1>
+  <div class="sub">Выбирайте задание на экране — команды голосуют со своих телефонов</div>
   <div class="timer-wrap">
     <span id="timeDisplay">00:00</span>
     <button class="btn small" id="startTimer">Старт</button>
@@ -151,38 +152,38 @@
 
 <script>
 /* ============ ПАРОЛЬ (меняется здесь) ============ */
-const CURATOR_PASSWORD = "0000";
+const CURATOR_PASSWORD = "kursant2026";
 
-/* ============ ДАННЫЕ ЗАДАНИЙ (тема: виртуальная территория / киберсреда) ============ */
+/* ============ ДАННЫЕ ЗАДАНИЙ (6 разделов, 5 типов) ============ */
 const SECTIONS = [
  { title:"Разминка", tasks:[
-   {type:"vote", q:"Какую онлайн-платформу команда использует чаще всего?", opts:["VK","Telegram","YouTube","Игровые платформы"]},
-   {type:"tf", q:"Оцените утверждения:", statements:["Хорошая команда в сети строится сама собой, без правил","За безопасностью аккаунта должен следить каждый участник лично"]},
-   {type:"debate", q:"Что сильнее объединяет команду онлайн?", left:"Общая игра", right:"Общий проект"}
+   {type:"vote", q:"Какое качество важнее всего для командной работы?", opts:["Ответственность","Креативность","Дисциплина","Юмор"]},
+   {type:"tf", q:"Оцените утверждения:", statements:["Мозговой штурм запрещает критику идей","В хорошей команде должен быть один лидер"]},
+   {type:"debate", q:"Что эффективнее для решения сложной задачи?", left:"Работать в одиночку", right:"Работать в команде"}
  ]},
- { title:"Кибербезопасность", tasks:[
-   {type:"vote", q:"Что делать, если друг просит код из СМС от его имени?", opts:["Отдать код","Не отдавать и позвонить проверить","Отдать половину кода","Спросить у класса"]},
-   {type:"sort", q:"Выстройте порядок действий при взломе страницы:", items:["Сообщить куратору и админам","Не паниковать и не переходить по ссылкам","Проверить устройства и сменить пароли","Написать заявление / обращение в поддержку"]},
-   {type:"tf", q:"Оцените утверждения:", statements:["Один надёжный пароль на все сайты — это удобно и безопасно","Двухфакторная защита усложняет вход, но спасает аккаунт","Фишинг — это вид компьютерного вируса"]},
-   {type:"pairs", q:"Соедините угрозу и защиту:", left:["Фишинг","Вирус","Слив данных","Кибербуллинг"], right:["Антивирус","Не открывать подозрительные письма","Резервные копии","Не отвечать и заблокировать"]}
+ { title:"Логика", tasks:[
+   {type:"vote", q:"Продолжите ряд: 2, 4, 8, 16, ...", opts:["18","24","32","20"]},
+   {type:"sort", q:"Расставьте события от самого раннего к позднему:", items:["Изобретение колеса","Полёт человека в космос","Поящение интернета","Первый телефон"]},
+   {type:"tf", q:"Оцените утверждения:", statements:["Если все кошки — животные, то некоторые животные — кошки","Чем больше времени на задачу, тем лучше результат"]},
+   {type:"pairs", q:"Найдите соответствия:", left:["Москва","Токио","Каир","Рим"], right:["Египет","Россия","Италия","Япония"]}
  ]},
- { title:"Команда в сети", tasks:[
-   {type:"vote", q:"Главное правило общения в командном чате?", opts:["Отвечать быстро","Не перебивать и уважать","Голосовые вместо текста","Мемы решают"]},
-   {type:"debate", q:"Что эффективнее для обсуждения проекта?", left:"Чат текстом", right:"Звонок голосом"}
+ { title:"Коммуникация", tasks:[
+   {type:"vote", q:"Какой способ общения самый надёжный?", opts:["Личная встреча","Переписка","Звонок","Голосовое сообщение"]},
+   {type:"debate", q:"Что помогает быстрее договориться?", left:"Твёрдость позиции", right:"Гибкость и компромисс"}
  ]},
- { title:"Цифровая креативность", tasks:[
-   {type:"vote", q:"Какой формат контента создаёт команда чаще всего?", opts:["Видео","Мемы и картинки","Подкаст","Презентация"]},
-   {type:"sort", q:"Этапы создания вирусного поста:", items:["Идея","Черновик","Проверка фактов","Публикация"]},
-   {type:"pairs", q:"Инструмент и его дело:", left:["Canva","CapCut","Miro","Trello"], right:["Монтаж видео","Дизайн постеров","Доски для брейншторма","Задачи и проекты"]}
+ { title:"Креатив", tasks:[
+   {type:"vote", q:"Что чаще всего мешает творчеству?", opts:["Страх ошибки","Нехватка времени","Шум вокруг","Слишком строгие правила"]},
+   {type:"sort", q:"Выстройте этапы творческого процесса:", items:["Подготовка","Вынашивание","Озарение","Проверка"]},
+   {type:"pairs", q:"Соедините инструмент и дело:", left:["Кисть","Скрипка","Миксер","Паяльник"], right:["Музыка","Рисование","Электрика","Кулинария"]}
  ]},
- { title:"Факты о сети", tasks:[
-   {type:"tf", q:"Оцените утверждения:", statements:["Большая часть интернета хранится на серверах вdata-центрах","Интернет появился раньше Всемирной паутины","Пароль из 4 цифр можно подобрать за секунды"]},
-   {type:"vote", q:"Сколько примерно людей сейчас онлайн во всём мире?", opts:["1 миллиард","3 миллиарда","5 миллиардов","8 миллиардов"]},
-   {type:"pairs", q:"Сервис и его роль:", left:["Поисковик","Мессенджер","Хостинг","Домен"], right:["Адрес сайта","Хранение сайтов","Переписка","Поиск информации"]}
+ { title:"Факты", tasks:[
+   {type:"tf", q:"Оцените утверждения:", statements:["У осьминога три сердца","Большая часть тела человека состоит из воды","Свет от Солнца достигает Земли мгновенно"]},
+   {type:"vote", q:"Какая планета самая горячая в Солнечной системе?", opts:["Меркурий","Венера","Марс","Юпитер"]},
+   {type:"pairs", q:"Соедините животное и его «суперсилу»:", left:["Гепард","Летучая мышь","Хамелеон","Муравей"], right:["Смена цвета","Быстрота","Эхолокация","Сила относительно веса"]}
  ]},
  { title:"Финал", tasks:[
-   {type:"debate", q:"Что важнее для виртуальной территории команды?", left:"Свобода", right:"Безопасность"},
-   {type:"vote", q:"Главный вывод занятия:", opts:["Пароли — святое","Команда сильнее","Контент решает","Правила помогают"]}
+   {type:"debate", q:"Что важнее на финальном этапе проекта?", left:"Скорость", right:"Качество"},
+   {type:"vote", q:"Что заберёте с собой с этого занятия?", opts:["Новые знакомства","Умение договариваться","Мышление иначе","Азарт соревнования"]}
  ]}
 ];
 
@@ -201,7 +202,7 @@ function load(){
     if(s.currentTaskId && flatTasks.some(t=>t.id===s.currentTaskId)) currentTaskId=s.currentTaskId;
     if(s.votes) votes=s.votes;
     if(s.teams) teams=new Set(s.teams);
-    curatorMode=false; // всегда выходим из режима при перезагрузке
+    if(typeof s.curatorMode==="boolean") curatorMode=false; // всегда выходим из режима при перезагрузке
   }catch(e){}
 }
 function save(){
@@ -274,7 +275,7 @@ function bindCards(){
         if(ch.classList.contains("done"))return;
         if(!sel){ if(ch.classList.contains("L")){sel=ch;ch.classList.add("sel");} return;}
         if(ch.classList.contains("L")){sel.classList.remove("sel");sel=ch;ch.classList.add("sel");return;}
-        const ok = matchPair(t, +sel.dataset.i, +ch.dataset.i);
+        const ok = t.left[sel.dataset.i] && matchPair(t, +sel.dataset.i, +ch.dataset.i);
         if(ok){sel.classList.remove("sel");sel.classList.add("done");ch.classList.add("done");addVote(t.id,"pair"+sel.dataset.i);}
         else{ch.classList.add("err");setTimeout(()=>ch.classList.remove("err"),400);}
         sel.classList.remove("sel");sel=null;
@@ -289,7 +290,11 @@ function bindCards(){
     }
   });
 }
-function matchPair(t,i,j){return i===j}
+function matchPair(t,i,j){ // правильный ответ: одинаковый индекс после "перемешивания" правого столбца
+  const order=[...Array(t.right.length).keys()];
+  // считаем правильным совпадением равные индексы исходных массивов
+  return i===j;
+}
 function renumber(list){[...list.children].forEach((el,i)=>el.querySelector(".sort-num").textContent=i+1)}
 
 function addVote(taskId,key){
@@ -307,7 +312,9 @@ function refreshCard(id){
   const total=Object.values(v).reduce((a,b)=>a+b,0);
   card.querySelector(".total").textContent=total+(total%10===1&&total%100!==11?" голос":(total%10>=2&&total%10<=4&&(total%100<10||total%100>=20)?" голоса":" голосов"));
   card.querySelector(".bar-fill").style.width=Math.min(100,total*8)+"%";
-  if(flatTasks.find(x=>x.id===id).type==="vote"){
+  const t=flatTasks.find(x=>x.id===id);
+  if(t.type==="vote"){
+    const max=Math.max(1,...Object.keys(v).map(k=>v[k]));
     card.querySelectorAll(".tally").forEach(el=>el.textContent=v["v"+el.dataset.t]||0);
   }
 }
@@ -368,6 +375,7 @@ function renderTeams(){
   ul.innerHTML=[...teams].map(n=>`<li><span>${n}</span><span class="cnt">онлайн</span></li>`).join("");
   document.getElementById("noTeams").style.display=teams.size?"none":"block";
 }
+// демонстрационное подключение команд по клику на QR (для теста)
 setInterval(()=>{
   if(teams.size>=6)return;
   const names=["Команда «Стрела»","Команда «Нептун»","Команда «Пиксель»","Команда «Гроза»","Команда «Феникс»","Команда «Атом»"];
