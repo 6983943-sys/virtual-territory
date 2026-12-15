@@ -281,12 +281,12 @@ body { font-family: 'Manrope', sans-serif; background: var(--bg); color: #fff; o
   display: flex; align-items: center; gap: 10px;
 }
 .toast.show { transform: translateX(-50%) translateY(0); }
-/* ===== МОДАЛКА ВВОДА ПАРОЛЯ ===== */
+/* ===== МОДАЛКА ПАРОЛЯ (z-index выше стартового экрана) ===== */
 .password-overlay {
   position: fixed; inset: 0;
   background: rgba(10,0,20,0.95);
   backdrop-filter: blur(15px);
-  z-index: 5000;
+  z-index: 3000;
   display: none;
   align-items: center; justify-content: center;
   padding: 20px;
@@ -409,7 +409,7 @@ body { font-family: 'Manrope', sans-serif; background: var(--bg); color: #fff; o
     <div class="panel">
       <div class="panel-title"><span class="emoji">📋</span>Инструкция</div>
       <div style="font-size: 12px; color: rgba(255,255,255,0.7); line-height: 1.7;">
-        <p style="margin-bottom: 8px;"><b style="color: var(--cyan);">1.</b> Войдите как куратор (🔐)</p>
+        <p style="margin-bottom: 8px;"><b style="color: var(--cyan);">1.</b> Войдите как куратор (🔐 внизу справа)</p>
         <p style="margin-bottom: 8px;"><b style="color: var(--cyan);">2.</b> Нажмите <b>«▶ Начать»</b></p>
         <p style="margin-bottom: 8px;"><b style="color: var(--cyan);">3.</b> Студенты голосуют на телефонах</p>
         <p style="margin-bottom: 8px;"><b style="color: var(--cyan);">4.</b> Нажмите <b>«⏭ Далее»</b></p>
@@ -427,7 +427,7 @@ body { font-family: 'Manrope', sans-serif; background: var(--bg); color: #fff; o
   <div class="waiting-text">⏳ Ожидание участников...</div>
   <button class="teacher-btn" id="teacherBtn">🔐 Вход для куратора</button>
 </div>
-<!-- МОДАЛКА ВВОДА ПАРОЛЯ (скрытая, поверх всего) -->
+<!-- МОДАЛКА ПАРОЛЯ -->
 <div class="password-overlay" id="passwordOverlay">
   <div class="password-modal">
     <h3 id="passwordTitle">🔐 Пароль куратора</h3>
@@ -660,11 +660,11 @@ if (useFirebase) {
     document.getElementById('onlineCount').textContent = Math.max(1, online);
   });
 }
-// ===== ВХОД КУРАТОРА (через модальку с password) =====
+// ===== ВХОД КУРАТОРА (через модальное окно с password) =====
 teacherBtn.addEventListener('click', () => {
   openPasswordModal('🔐 Вход для куратора', 'Введите пароль для доступа к управлению', () => {
     teacherAuthenticated = true;
-    startScreen.classList.remove('show');
+    startScreen.classList.remove('show'); // ← ВОТ ЭТО ГЛАВНОЕ: закрываем стартовый экран
     showToast('✅ Добро пожаловать, куратор!');
   });
 });
@@ -702,7 +702,7 @@ btnFinish.addEventListener('click', () => {
   showFinal();
   if (useFirebase) sessionRef.update({ currentTask: TASKS.length, votingOpen: false });
 });
-// ===== СБРОС (через модальку с password) =====
+// ===== СБРОС (тоже через модальное окно с password) =====
 btnReset.addEventListener('click', () => {
   if (!teacherAuthenticated) { showToast('⚠️ Сначала войдите как куратор (🔐)'); return; }
   openPasswordModal('🔄 Сброс голосования', 'Введите пароль для подтверждения сброса', () => {
@@ -815,7 +815,7 @@ document.getElementById('modalClose').addEventListener('click', () => {
 });
 // ===== ИНИЦИАЛИЗАЦИЯ =====
 document.getElementById('taskTotal').textContent = TASKS.length;
-startScreen.classList.add('show');
+startScreen.classList.add('show'); // ВСЕГДА показываем стартовый экран при загрузке
 updateButtons();
 </script>
 </body>
