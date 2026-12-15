@@ -159,7 +159,7 @@ body { font-family: 'Manrope', sans-serif; background: var(--bg); color: #fff; o
 .modal {
   background: linear-gradient(135deg, rgba(26,11,46,0.98), rgba(15,5,32,0.98));
   border: 2px solid rgba(168,85,247,0.5); border-radius: 24px; padding: 40px;
-  max-width: 750px; width: 100%; max-height: 90vh; overflow-y: auto;
+  max-width: 750px; width: 100%; max-height: 85vh; overflow-y: auto;
   box-shadow: 0 0 80px rgba(168,85,247,0.4), 0 0 150px rgba(255,62,165,0.2);
   animation: modalIn 0.5s cubic-bezier(0.34,1.56,0.64,1); position: relative;
 }
@@ -264,6 +264,27 @@ body { font-family: 'Manrope', sans-serif; background: var(--bg); color: #fff; o
   z-index: 2001;
 }
 .teacher-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+/* ===== ПЛАВАЮЩАЯ ПАНЕЛЬ КУРАТОРА (поверх модалки) ===== */
+.floating-controls {
+  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+  background: rgba(10,0,20,0.97); backdrop-filter: blur(20px);
+  border: 2px solid rgba(168,85,247,0.6); border-radius: 20px;
+  padding: 14px 24px; z-index: 3000;
+  display: none; gap: 14px; align-items: center; flex-wrap: wrap; justify-content: center;
+  box-shadow: 0 0 40px rgba(168,85,247,0.5), 0 10px 30px rgba(0,0,0,0.6);
+  max-width: 95vw;
+}
+.floating-controls.show { display: flex; }
+.fc-info {
+  font-size: 13px; font-weight: 700; color: var(--cyan);
+  display: flex; gap: 14px; align-items: center; flex-wrap: wrap;
+}
+.fc-info b { color: var(--lime); font-size: 16px; }
+.fc-sep { width: 1px; height: 24px; background: rgba(255,255,255,0.2); }
+.fc-badge {
+  font-size: 10px; color: var(--pink); text-transform: uppercase;
+  letter-spacing: 2px; font-weight: 800;
+}
 .final-icon { font-size: 120px; margin-bottom: 30px; animation: floaty 3s ease-in-out infinite; }
 .final-title {
   font-family: 'Unbounded', sans-serif; font-size: clamp(36px, 6vw, 56px); font-weight: 900;
@@ -296,6 +317,10 @@ body { font-family: 'Manrope', sans-serif; background: var(--bg); color: #fff; o
   .modal { padding: 25px 20px; }
   .modal-title { font-size: 22px; }
   .start-screen .big-qr img { width: 200px; height: 200px; }
+  .floating-controls { padding: 10px 14px; gap: 8px; bottom: 10px; }
+  .floating-controls .ctrl-btn { font-size: 10px; padding: 7px 12px; }
+  .fc-info { font-size: 11px; gap: 8px; }
+  .fc-sep { display: none; }
 }
 </style>
 </head>
@@ -344,11 +369,11 @@ body { font-family: 'Manrope', sans-serif; background: var(--bg); color: #fff; o
     <div class="panel">
       <div class="panel-title"><span class="emoji">📋</span>Инструкция</div>
       <div style="font-size: 12px; color: rgba(255,255,255,0.7); line-height: 1.7;">
-        <p style="margin-bottom: 8px;"><b style="color: var(--cyan);">1.</b> Нажмите <b>«▶ Начать»</b></p>
-        <p style="margin-bottom: 8px;"><b style="color: var(--cyan);">2.</b> Студенты голосуют на телефонах</p>
-        <p style="margin-bottom: 8px;"><b style="color: var(--cyan);">3.</b> Видите результаты в реальном времени</p>
-        <p style="margin-bottom: 8px;"><b style="color: var(--cyan);">4.</b> Нажмите <b>«⏭ Далее»</b> для следующего задания</p>
-        <p><b style="color: var(--cyan);">5.</b> В конце — <b>«⏹ Завершить»</b></p>
+        <p style="margin-bottom: 8px;"><b style="color: var(--cyan);">1.</b> Войдите как куратор (🔐)</p>
+        <p style="margin-bottom: 8px;"><b style="color: var(--cyan);">2.</b> Нажмите <b>«▶ Начать»</b></p>
+        <p style="margin-bottom: 8px;"><b style="color: var(--cyan);">3.</b> Переключайте задания панелью внизу</p>
+        <p style="margin-bottom: 8px;"><b style="color: var(--cyan);">4.</b> В конце — <b>«⏹ Завершить»</b></p>
+        <p><b style="color: var(--cyan);">5.</b> Для новой группы — <b>«🔄 Сброс»</b></p>
       </div>
     </div>
   </div>
@@ -384,6 +409,20 @@ body { font-family: 'Manrope', sans-serif; background: var(--bg); color: #fff; o
       <div class="modal-stats">Проголосовало: <b id="votedCount">0</b></div>
     </div>
   </div>
+</div>
+<!-- ПЛАВАЮЩАЯ ПАНЕЛЬ КУРАТОРА (поверх модалки) -->
+<div class="floating-controls" id="floatingControls">
+  <span class="fc-badge">👨‍🏫 Куратор</span>
+  <div class="fc-sep"></div>
+  <div class="fc-info">
+    <span>📝 <b id="fcTaskNum">0</b>/<span id="fcTaskTotal">0</span></span>
+    <span>👥 <b id="fcVoted">0</b> голосов</span>
+  </div>
+  <div class="fc-sep"></div>
+  <button class="ctrl-btn start" id="fcStart">▶ Начать</button>
+  <button class="ctrl-btn next" id="fcNext" disabled>⏭ Далее</button>
+  <button class="ctrl-btn finish" id="fcFinish" disabled>⏹ Завершить</button>
+  <button class="ctrl-btn finish" id="fcReset">🔄 Сброс</button>
 </div>
 <!-- ЭКРАН ЗАВЕРШЕНИЯ -->
 <div class="final-screen" id="finalScreen">
@@ -494,12 +533,8 @@ try {
 } catch(e) { console.warn('Firebase недоступен:', e); }
 const modalOverlay = document.getElementById('modalOverlay');
 const toast = document.getElementById('toast');
-const btnStart = document.getElementById('btnStart');
-const btnNext = document.getElementById('btnNext');
-const btnFinish = document.getElementById('btnFinish');
-const btnReset = document.getElementById('btnReset');
 const startScreen = document.getElementById('startScreen');
-const teacherBtn = document.getElementById('teacherBtn');
+const floatingControls = document.getElementById('floatingControls');
 function showToast(text) {
   document.getElementById('toastText').textContent = text;
   toast.classList.add('show');
@@ -539,20 +574,19 @@ if (useFirebase) {
     document.getElementById('onlineCount').textContent = Math.max(1, online);
   });
 }
-// ===== КНОПКА ВХОДА ДЛЯ КУРАТОРА =====
-teacherBtn.addEventListener('click', () => {
+// ===== ВХОД КУРАТОРА =====
+document.getElementById('teacherBtn').addEventListener('click', () => {
   const password = prompt('🔐 Пароль куратора:');
   if (password === TEACHER_PASSWORD) {
     teacherAuthenticated = true;
     startScreen.classList.remove('show');
     showToast('✅ Добро пожаловать, куратор!');
-    // Активируем подписку на Firebase только после входа
     activateSessionListener();
   } else if (password !== null) {
     showToast('❌ Неверный пароль!');
   }
 });
-// ===== ПОДПИСКА НА СЕССИЮ (активируется только после входа куратора) =====
+// ===== ПОДПИСКА НА СЕССИЮ (только после входа куратора) =====
 function activateSessionListener() {
   if (sessionListenerActive || !useFirebase) return;
   sessionListenerActive = true;
@@ -560,7 +594,6 @@ function activateSessionListener() {
     const data = snapshot.val();
     if (!data || !data.started) {
       document.getElementById('boardStatus').textContent = 'Ожидание запуска';
-      document.querySelector('.board-center h2').innerHTML = 'Голосование <span class="italic">готово</span>';
       return;
     }
     const newTask = data.currentTask ?? -1;
@@ -585,21 +618,18 @@ function activateSessionListener() {
     document.getElementById('votesCount').textContent = Object.keys(taskVotes).length;
   });
 }
-// ===== КНОПКА НАЧАТЬ =====
-btnStart.addEventListener('click', () => {
-  if (!teacherAuthenticated) { showToast('⚠️ Сначала войдите как куратор'); return; }
+// ===== ДЕЙСТВИЯ (общие для шапки и плавающей панели) =====
+function doStart() {
+  if (!teacherAuthenticated) { showToast('⚠️ Сначала войдите как куратор (🔐)'); return; }
   currentTask = 0;
   votingOpen = true;
   myVote = null;
   showTask(0);
   updateButtons();
-  if (useFirebase) {
-    sessionRef.set({ currentTask: 0, votingOpen: true, started: true });
-  }
+  if (useFirebase) sessionRef.set({ currentTask: 0, votingOpen: true, started: true });
   showToast('🚀 Голосование начато!');
-});
-// ===== КНОПКА ДАЛЕЕ =====
-btnNext.addEventListener('click', () => {
+}
+function doNext() {
   if (!teacherAuthenticated) return;
   if (currentTask < TASKS.length - 1) {
     currentTask++;
@@ -609,23 +639,18 @@ btnNext.addEventListener('click', () => {
     updateButtons();
     if (useFirebase) sessionRef.update({ currentTask: currentTask, votingOpen: true });
   } else {
-    currentTask = TASKS.length;
-    votingOpen = false;
-    showFinal();
-    if (useFirebase) sessionRef.update({ currentTask: TASKS.length, votingOpen: false });
+    doFinish();
   }
-});
-// ===== КНОПКА ЗАВЕРШИТЬ =====
-btnFinish.addEventListener('click', () => {
+}
+function doFinish() {
   if (!teacherAuthenticated) return;
   currentTask = TASKS.length;
   votingOpen = false;
   showFinal();
   if (useFirebase) sessionRef.update({ currentTask: TASKS.length, votingOpen: false });
-});
-// ===== КНОПКА СБРОС =====
-btnReset.addEventListener('click', () => {
-  if (!teacherAuthenticated) { showToast('⚠️ Сначала войдите как куратор'); return; }
+}
+function doReset() {
+  if (!teacherAuthenticated) { showToast('⚠️ Сначала войдите как куратор (🔐)'); return; }
   const pw = prompt('🔐 Пароль куратора:');
   if (pw !== TEACHER_PASSWORD) { if (pw !== null) showToast('❌ Неверный пароль!'); return; }
   if (!confirm('Сбросить голосование? Все увидят экран ожидания.')) return;
@@ -639,16 +664,46 @@ btnReset.addEventListener('click', () => {
   if (useFirebase) {
     sessionRef.set({ started: false, currentTask: -1, votingOpen: false })
       .then(() => showToast('✅ Сессия сброшена'));
-  }
-});
-function updateButtons() {
-  if (currentTask < 0) {
-    btnStart.disabled = false; btnNext.disabled = true; btnFinish.disabled = true; btnReset.disabled = false;
-  } else if (currentTask < TASKS.length) {
-    btnStart.disabled = true; btnNext.disabled = !votingOpen; btnFinish.disabled = false; btnReset.disabled = false;
   } else {
-    btnStart.disabled = true; btnNext.disabled = true; btnFinish.disabled = true; btnReset.disabled = false;
+    showToast('✅ Сессия сброшена');
   }
+}
+// Привязка кнопок шапки
+document.getElementById('btnStart').addEventListener('click', doStart);
+document.getElementById('btnNext').addEventListener('click', doNext);
+document.getElementById('btnFinish').addEventListener('click', doFinish);
+document.getElementById('btnReset').addEventListener('click', doReset);
+// Привязка кнопок плавающей панели
+document.getElementById('fcStart').addEventListener('click', doStart);
+document.getElementById('fcNext').addEventListener('click', doNext);
+document.getElementById('fcFinish').addEventListener('click', doFinish);
+document.getElementById('fcReset').addEventListener('click', doReset);
+function updateButtons() {
+  const btnStart = document.getElementById('btnStart');
+  const btnNext = document.getElementById('btnNext');
+  const btnFinish = document.getElementById('btnFinish');
+  const fcStart = document.getElementById('fcStart');
+  const fcNext = document.getElementById('fcNext');
+  const fcFinish = document.getElementById('fcFinish');
+  if (currentTask < 0) {
+    btnStart.disabled = false; btnNext.disabled = true; btnFinish.disabled = true;
+    fcStart.disabled = false; fcNext.disabled = true; fcFinish.disabled = true;
+  } else if (currentTask < TASKS.length) {
+    btnStart.disabled = true; btnNext.disabled = !votingOpen; btnFinish.disabled = false;
+    fcStart.disabled = true; fcNext.disabled = !votingOpen; fcFinish.disabled = false;
+  } else {
+    btnStart.disabled = true; btnNext.disabled = true; btnFinish.disabled = true;
+    fcStart.disabled = true; fcNext.disabled = true; fcFinish.disabled = true;
+  }
+  // Плавающая панель видна только куратору и только когда есть активность
+  if (teacherAuthenticated) {
+    floatingControls.classList.add('show');
+  } else {
+    floatingControls.classList.remove('show');
+  }
+  // Обновляем счётчики в панели
+  document.getElementById('fcTaskNum').textContent = currentTask >= 0 ? (currentTask + 1) : 0;
+  document.getElementById('fcTaskTotal').textContent = TASKS.length;
 }
 // ===== ПОКАЗ ЗАДАНИЯ =====
 function showTask(taskIdx) {
@@ -656,7 +711,7 @@ function showTask(taskIdx) {
   if (!task) return;
   document.getElementById('modalBadge').textContent = task.badge;
   document.getElementById('modalTitle').textContent = task.title;
-  document.getElementById('modalText').textContent = task.explain || '';
+  document.getElementById('modalText').textContent = '';
   document.getElementById('taskCount').textContent = taskIdx + 1;
   document.getElementById('taskTotal').textContent = TASKS.length;
   document.getElementById('boardStatus').textContent = `Задание ${taskIdx + 1} из ${TASKS.length}`;
@@ -664,7 +719,7 @@ function showTask(taskIdx) {
   document.querySelector('.board-center p').textContent = 'Голосование идёт...';
   const optionsDiv = document.getElementById('modalOptions');
   optionsDiv.innerHTML = '';
-  task.options.forEach((opt, i) => {
+  task.options.forEach((opt) => {
     const btn = document.createElement('button');
     btn.className = 'modal-option';
     btn.innerHTML = `<span class="option-text">${opt}</span><span class="option-votes"><span class="star">⭐</span><span class="vote-count" data-option="${opt}">0</span></span>`;
@@ -682,8 +737,7 @@ function castVote(option) {
   if (useFirebase) {
     votesRef.child('task_' + currentTask).child(userId).set(option);
   } else {
-    const key = 'vote_task_' + currentTask + '_' + userId;
-    localStorage.setItem(key, option);
+    localStorage.setItem('vote_task_' + currentTask + '_' + userId, option);
   }
   showToast('✅ Голос учтён!');
   document.querySelectorAll('.modal-option').forEach(btn => {
@@ -700,19 +754,17 @@ function updateVoteCounts(taskVotes) {
   Object.values(taskVotes).forEach(vote => { if (counts[vote] !== undefined) counts[vote]++; });
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
   document.querySelectorAll('.option-votes .vote-count').forEach(el => {
-    const option = el.dataset.option;
-    el.textContent = counts[option] || 0;
+    el.textContent = counts[el.dataset.option] || 0;
   });
   document.getElementById('votedCount').textContent = total;
+  document.getElementById('fcVoted').textContent = total;
   if (!votingOpen && total > 0) {
     let maxVotes = 0, winner = null;
     Object.entries(counts).forEach(([opt, count]) => { if (count > maxVotes) { maxVotes = count; winner = opt; } });
     document.querySelectorAll('.modal-option').forEach(btn => {
       btn.classList.add('disabled');
       const optText = btn.querySelector('.option-text').textContent;
-      let isWinner = false;
-      if (Array.isArray(task.correct)) isWinner = task.correct.includes(optText);
-      else isWinner = (optText === task.correct);
+      const isWinner = Array.isArray(task.correct) ? task.correct.includes(optText) : (optText === task.correct);
       if (isWinner) btn.classList.add('winner');
     });
     document.getElementById('resultTitle').textContent = '🏆 Выбор группы: ' + winner;
@@ -736,10 +788,10 @@ function showFinal() {
 document.getElementById('modalClose').addEventListener('click', () => {
   modalOverlay.classList.remove('show');
 });
+// ===== ИНИЦИАЛИЗАЦИЯ =====
 document.getElementById('taskTotal').textContent = TASKS.length;
+startScreen.classList.add('show'); // ВСЕГДА показываем стартовый экран при загрузке
 updateButtons();
-// Показываем стартовый экран при загрузке
-startScreen.classList.add('show');
 </script>
 </body>
 </html>
