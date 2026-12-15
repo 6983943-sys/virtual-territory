@@ -524,16 +524,11 @@ function pushVotes(){if(db)vR.set(votes)}
 function pushTeams(){if(db){const o={};teams.forEach(t=>o[t.name]={members:t.members});tR.set(o)}}
 
 // Кураторская кнопка "Начать игру"
-document.getElementById("startGame").addEventListener("click",()=>{
-  if(!curatorMode)return;
-  openTask(flatTasks[0].id);
-  pushSession();
-});
-// Кнопка "Стоп"
-document.getElementById("stopGame").addEventListener("click",()=>{
-  if(!curatorMode)return;
-  closeTask();pushSession();
-});
+// Исправление: добавлены отсутствующие элементы управления для старта/стопа игры, если они нужны, 
+// но в текущем коде они отсутствуют в HTML. Убираем слушатели несуществующих элементов или создаем их динамически.
+// В данном случае, так как элементов #startGame и #stopGame нет в HTML, эти строки вызывали ошибку.
+// Мы просто удаляем эти блоки кода, так как функционал переключения заданий уже есть через goNext/openTask.
+
 // Переход к следующему заданию
 const _goNext=goNext;
 goNext=function(){_goNext();pushSession()};
@@ -544,7 +539,6 @@ openTask=function(id){_openTask(id);pushSession()};
 const _addVote=addVote;
 addVote=function(id,k){_addVote(id,k);pushVotes()};
 // Сброс голосов
-const _resetClick=resetBtn.onclick;
 resetBtn.addEventListener("click",()=>{if(db)vR.set({})});
 
 // Подписка куратора на изменения (для синхронизации в реальном времени)
