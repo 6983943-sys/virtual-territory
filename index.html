@@ -113,9 +113,14 @@
   <div class="sub">Кураторский час: команды голосуют со своих телефонов</div>
   <div class="timer-wrap">
     <span id="timeDisplay">00:00</span>
-    <button class="btn small" id="startTimer">Старт</button>
+    <button class="btn small" id="startTimer">Старт таймера</button>
     <button class="btn small" id="pauseTimer">Пауза</button>
     <button class="btn small" id="resetTimer">Сброс таймера</button>
+  </div>
+  <!-- Кнопка старта игры: видна после входа в режим куратора -->
+  <div class="timer-wrap" id="gameStartRow" style="margin-top:12px;display:none">
+    <button class="btn primary" id="startGame">▶ Начать игру</button>
+    <span class="hint-text" id="syncHint"></span>
   </div>
 </header>
 
@@ -173,6 +178,26 @@
 /* ============ ПАРОЛЬ КУРАТОРА ============ */
 const CURATOR_PASSWORD = "0000";
 
+/* ============ FIREBASE (реальная синхронизация между устройствами) ============
+   ВАЖНО: инициализация находится в самом начале скрипта — до всех функций,
+   которые используют db. Раньше db объявлялся ниже через let и часть кода
+   видел неинициализированное значение — синхронизации не было. */
+const firebaseConfig = {
+  apiKey: "AIzaSyCVMXAEtNYDdvVGV7lqbOFbuMbnCPldt0I",
+  authDomain: "umniki-board.firebaseapp.com",
+  databaseURL: "https://umniki-board-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "umniki-board",
+  storageBucket: "umniki-board.appspot.com",
+  messagingSenderId: "556623218899",
+  appId: "1:556623218899:web:0eb79c1db8375cdde5c944"
+};
+let db=null, online=false;
+try{
+  firebase.initializeApp(firebaseConfig);
+  db=firebase.database();
+  online=true;
+}catch(e){console.warn("Firebase недоступен, работаем через localStorage",e)}
+
 /* ============ ЗАДАНИЯ ПО ТЕМАМ (разделённые на команды) ============ */
 const SECTIONS = [
  { title:"Знакомство", tasks:[
@@ -213,8 +238,8 @@ const SECTIONS = [
 let flatTasks=[];
 SECTIONS.forEach((s,si)=>s.tasks.forEach((t,ti)=>flatTasks.push({...t,section:s.title,si,ti,id:`${si}-${ti}`})));
 
-let currentTaskId=null;
-let curatorMode=false;
+var currentTaskId=null;   // var (не let) — доступно из консоли как window.currentTaskId для диагностики
+var curatorMode=false;
 let votes={};       // {taskId:{key:count}}
 let teams=[];       // [{name, members:[...]}]
 
@@ -388,8 +413,21 @@ resetBtn.addEventListener("click",()=>{if(!curatorMode)return;votes={};save();re
 function applyCuratorUI(){
   badge.style.display=curatorMode?"block":"none";
   nextFloat.style.display=curatorMode?"block":"none";
+  const gsRow=document.getElementById("gameStartRow");
+  if(gsRow)gsRow.style.display=curatorMode?"flex":"none";
   resetBtn.disabled=!curatorMode;resetBtn.style.opacity=curatorMode?"1":".45";resetBtn.style.cursor=curatorMode?"pointer":"not-allowed";
-  ctrlHint.textContent=curatorMode?(currentTaskId?"Активно задание в модальном окне. Клик по любой карточке — открыть её.":"Кликните по любому заданию на доске, чтобы открыть его командам."):"Режим куратора выключен.";
+  ctrlHint.textContent=curatorMode?(currentTaskId?"Активно задание в модальном окне. Клик по любой карточке — открыть её.":"Нажмите «Начать игру» или кликните по любому заданию на доске."):"Режим куратора выключен.";
+  // Индикатор состояния синхронизации с Firebase
+  const sh=document.getElementById("syncHint");
+  if(sh){
+    if(!db)sh.textContent="⚠ Firebase не подключён (нет интернета/скриптов) — синхронизация недоступна";
+    else sh.innerHTML='<span id="syncDot">●</span> комната: '+room()+' · <span id="connState">подключение…</span>';
+  }
+  updateSyncIndicator();
+}
+function updateSyncIndicator(){
+  const el=document.getElementById("connState");if(!el||!db)return;
+  db.ref(".info/connected").on("value",s=>{el.textContent=s.val()?"синхронизировано ✔":"нет связи с сервером ✖";el.style.color=s.val()?"var(--green)":"var(--red)"});
 }
 
 /* ============ ТАЙМЕР ============ */
@@ -417,6 +455,12 @@ function playerPage(){
   </div>`;
   const dl=document.getElementById("teamlist");
   dl.innerHTML=[...new Set(teams.map(t=>t.name))].map(n=>`<option value="${n}">`).join("");
+  // Если открыли просто #play (без id комнаты из QR) — предупредить, иначе телефон попадёт в другую комнату
+  if(!/^#play-.+/i.test(location.hash)){
+    const w=document.createElement("p");w.className="hint-text";w.style.color="var(--red)";
+    w.textContent="⚠ Открывайте страницу по ссылке/QR с доски (вида …#play-XXXX), иначе синхронизации не будет.";
+    document.querySelector(".panel").appendChild(w);
+  }
   document.getElementById("pjoin").addEventListener("click",()=>{
     const n=document.getElementById("pname").value.trim(),tm=document.getElementById("pteam").value.trim();
     if(!n||!tm){document.getElementById("perr").textContent="Заполните имя и название команды";return}
@@ -468,7 +512,7 @@ function updatePhoneTally(area,t){
 
 /* ============ СПИСОК КОМАНД (для куратора) ============ */
 function renderTeams(){
-  const ul=document.getElementById("teamList");
+  const ul=document.getElementById("teamList");if(!ul)return; // на странице телефона доски нет
   ul.innerHTML=teams.map(t=>`<li><span>${t.name}</span><span class="cnt">${t.members.length}</span></li>`).join("");
   document.getElementById("noTeams").style.display=teams.length?"none":"block";
 }
@@ -500,90 +544,76 @@ function fallbackQRCodes(url,box){
   box.appendChild(img);
 }
 
-/* ============ FIREBASE (реальная синхронизация между устройствами) ============ */
-const firebaseConfig = {
-  apiKey: "AIzaSyCVMXAEtNYDdvVGV7lqbOFbuMbnCPldt0I",
-  authDomain: "umniki-board.firebaseapp.com",
-  databaseURL: "https://umniki-board-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "umniki-board",
-  storageBucket: "umniki-board.appspot.com",
-  messagingSenderId: "556623218899",
-  appId: "1:556623218899:web:0eb79c1db8375cdde5c944"
-};
-let db=null, online=false;
-try{
-  firebase.initializeApp(firebaseConfig);
-  db=firebase.database();
-  online=true;
-}catch(e){console.warn("Firebase недоступен, работаем через localStorage",e)}
 
-// ---- "Комната" (session id): #play или #play-XXXX. Разные кураторские часы = разные комнаты,
-// ---- данные не смешиваются даже внутри одного Firebase-проекта.
-function getRoom(){
-  let m=(location.hash.match(/^#play-?([A-Za-z0-9]+)/)||[])[1];
-  if(!m&&localStorage.getItem("tvRoom"))return localStorage.getItem("tvRoom"); // телефон уже в комнате
-  if(m){localStorage.setItem("tvRoom",m);return m}
-  return "default";
+/* ============ FIREBASE SYNC (исправлено) ============
+   ПРЕДЫДУЩИЕ БАГИ, из-за которых синхронизации НЕ БЫЛО:
+   1. На странице телефона код падал с ReferenceError: ROOM использовался внутри
+      playerPage()/playerSync(), но объявлялся ниже через const ("мёртвая зона").
+      → теперь id комнаты получается функцией room(), безопасной в любом месте.
+   2. Телефон и доска могли попасть в РАЗНЫЕ комнаты (случайный id генерировался
+      заново) → устройства ничего друг о друге не видели.
+      → теперь комната всегда берётся из ссылки QR (#play-XXXX).
+   3. Кнопки «Начать игру» не существовало ни в HTML, ни в обработчиках. */
+
+// id комнаты: из хэша URL (#play-XXXX), иначе сохранённый, иначе создаём новый
+function room(){
+  let m=(location.hash.match(/^#play-?([A-Za-z0-9]+)/i)||[])[1]||localStorage.getItem("tvRoom");
+  if(!m){m=Math.random().toString(36).slice(2,7)}
+  localStorage.setItem("tvRoom",m);
+  return m;
 }
-const ROOM=getRoom();
 
-// ---- состояние игры в базе (всё внутри узла комнаты rooms/<ROOM>/):
-// ---- session {cur, q, startedAt} ; votes {taskId:{key:count}} ; teams {name:{members}} ----
-const sR=db?db.ref("rooms/"+ROOM+"/session"):null;
-const vR=db?db.ref("rooms/"+ROOM+"/votes"):null;
-const tR=db?db.ref("rooms/"+ROOM+"/teams"):null;
+function pushSession(){if(db)db.ref("rooms/"+room()+"/session").set({cur:currentTaskId,q:currentTaskId?(flatTasks.find(t=>t.id===currentTaskId)||{}).q:null,startedAt:Date.now()})}
+function pushVotes(){if(db)db.ref("rooms/"+room()+"/votes").set(votes)}
+function pushTeams(){if(db){const o={};teams.forEach(t=>o[t.name]={members:t.members});db.ref("rooms/"+room()+"/teams").set(o)}}
 
-function pushSession(){if(db)sR.set({cur:currentTaskId,q:currentTaskId?(flatTasks.find(t=>t.id===currentTaskId)||{}).q:null,startedAt:Date.now()})}
-function pushVotes(){if(db)vR.set(votes)}
-function pushTeams(){if(db){const o={};teams.forEach(t=>o[t.name]={members:t.members});tR.set(o)}}
-
-// Кураторская кнопка "Начать игру"
-// Исправление: добавлены отсутствующие элементы управления для старта/стопа игры, если они нужны,
-// но в текущем коде они отсутствуют в HTML. Убираем слушатели несуществующих элементов или создаем их динамически.
-// В данном случае, так как элементов #startGame и #stopGame нет в HTML, эти строки вызывали ошибку.
-// Мы просто удаляем эти блоки кода, так как функционал переключения заданий уже есть через goNext/openTask.
-
-// Переход к следующему заданию
+// Публикация каждого действия куратора в комнату
 const _goNext=goNext;
 goNext=function(){_goNext();pushSession()};
-// Открытие задания по клику
 const _openTask=openTask;
 openTask=function(id){_openTask(id);pushSession()};
-// Голоса
 const _addVote=addVote;
 addVote=function(id,k){_addVote(id,k);pushVotes()};
-// Сброс голосов (в комнате текущего кураторского часа)
-resetBtn.addEventListener("click",()=>{if(db)vR.set({})});
 
-// Исправление: раньше телефон (#play) писал только в localStorage — поэтому задания
-// не синхронизировались между телефоном ученика и мультибордом. Теперь обе стороны
-// работают через Firebase Realtime Database (отдельный проект/комната на каждый час).
-if(db){
-  const rS=db.ref("rooms/"+ROOM+"/session");
-  const rV=db.ref("rooms/"+ROOM+"/votes");
-  const rT=db.ref("rooms/"+ROOM+"/teams");
+// Кураторская кнопка «▶ Начать игру» (видна после входа по паролю 0000)
+document.getElementById("startGame").addEventListener("click",()=>{
+  if(!curatorMode)return;
+  openTask(flatTasks[0].id);                     // открыть 1-е задание + опубликовать в комнату
+  document.getElementById("startTimer").click(); // запустить таймер часа
+});
 
-  // Куратор: публикуем состояние
-  pushSession=function(){rS.set({cur:currentTaskId,q:currentTaskId?(flatTasks.find(t=>t.id===currentTaskId)||{}).q:null,startedAt:Date.now()})};
-  pushVotes=function(){rV.set(votes)};
-  pushTeams=function(){const o={};teams.forEach(t=>o[t.name]={members:t.members});rT.set(o)};
-
-  // Куратор: подписка на изменения (для синхронизации в реальном времени).
-  // Защита от рекурсии: чужие изменения применяются один раз, без бесконечного цикла.
+// Подписки мультиборда на Firebase (вызывается один раз при старте)
+let fbSubscribed=false;
+function syncFromFirebase(){
+  if(!db||fbSubscribed)return;fbSubscribed=true;
+  const R=room();
+  const rS=db.ref("rooms/"+R+"/session");
+  const rV=db.ref("rooms/"+R+"/votes");
+  const rM=db.ref("rooms/"+R+"/members");
+  // защита от рекурсии: применение чужого состояния не публикуется обратно
   let applyingRemote=false;
+  const _push=pushSession;
+  pushSession=function(){if(!applyingRemote)_push()};
+
   rS.on("value",snap=>{
     const d=snap.val()||{};
-    if(applyingRemote)return;
-    if(d.cur!==currentTaskId){
+    if((d.cur||null)!==currentTaskId && curatorMode){ // чужое состояние применяем только на доске куратора
       applyingRemote=true;
-      try{ if(d.cur)openTask(d.cur);else closeTask(); }finally{ applyingRemote=false; }
+      try{ if(d.cur)openTask(d.cur); else closeTask(); }finally{ applyingRemote=false; }
     }
   });
-  rV.on("value",snap=>{votes=snap.val()||{};refreshAll()});
-  rT.on("value",snap=>{
-    const d=snap.val()||{};teams=Object.keys(d).map(n=>({name:n,members:(d[n].members||[])}));renderTeams();
+  rV.on("value",snap=>{votes=snap.val()||{};save();refreshAll()});
+  rM.on("value",snap=>{
+    const d=snap.val()||{};
+    const byTeam={};
+    Object.keys(d).forEach(tm=>Object.keys(d[tm]||{}).forEach(n=>{(byTeam[tm]=byTeam[tm]||[]).push(n)}));
+    teams=Object.keys(byTeam).map(n=>({name:n,members:byTeam[n]}));
+    renderTeams();save();
   });
 }
+
+// Сброс голосов — только в комнате текущего кураторского часа
+resetBtn.addEventListener("click",()=>{if(db)db.ref("rooms/"+room()+"/votes").set({})});
 
 // Телефон ученика: голосование и участники идут через Firebase, а не через localStorage
 function playerSync(){
@@ -591,9 +621,10 @@ function playerSync(){
   const area=document.getElementById("phoneArea");
   const me=JSON.parse(localStorage.getItem("tvMe")||"{}");
   const myVotes={}; // taskId -> key (один голос на задание, можно менять)
-  const rS=db.ref("rooms/"+ROOM+"/session");
-  const rV=db.ref("rooms/"+ROOM+"/votes");
-  const rM=db.ref("rooms/"+ROOM+"/members/"+(me.team||"unknown")+"/"+encodeURIComponent(me.name||"guest"));
+  const R=room();
+  const rS=db.ref("rooms/"+R+"/session");
+  const rV=db.ref("rooms/"+R+"/votes");
+  const rM=db.ref("rooms/"+R+"/members/"+(me.team||"unknown")+"/"+encodeURIComponent(me.name||"guest"));
   rM.set({name:me.name,team:me.team,joinedAt:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{});
   let cur=null;
   rS.on("value",snap=>{
@@ -615,8 +646,8 @@ function playerSync(){
     a.querySelectorAll(".ph-opt").forEach(b=>b.addEventListener("click",()=>{
       const k=b.dataset.k;
       const prev=myVotes[t.id];
-      db.ref("rooms/"+ROOM+"/votes/"+t.id+(prev?"/"+prev:"")).transaction(c=>Math.max(0,(c||0)-(prev?1:0)));
-      db.ref("rooms/"+ROOM+"/votes/"+t.id+"/"+k).transaction(c=>(c||0)+1);
+      db.ref("rooms/"+R+"/votes/"+t.id+(prev?"/"+prev:"")).transaction(c=>Math.max(0,(c||0)-(prev?1:0)));
+      db.ref("rooms/"+R+"/votes/"+t.id+"/"+k).transaction(c=>(c||0)+1);
       myVotes[t.id]=k;
       b.style.borderColor="var(--accent)";
     }));
@@ -631,7 +662,7 @@ function playerSync(){
 load();
 if(isPlayerMode()){playerPage()}
 else{
-  renderBoard();renderTeams();applyCuratorUI();makeQR();
+  renderBoard();renderTeams();applyCuratorUI();makeQR();syncFromFirebase();
 }
 </script>
 </body>
