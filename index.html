@@ -400,7 +400,7 @@ document.getElementById("pauseTimer").onclick=()=>{clearInterval(tick);tick=null
 document.getElementById("resetTimer").onclick=()=>{clearInterval(tick);tick=null;sec=0;disp.textContent="00:00"};
 
 /* ============ КОМАНДЫ: страница регистрации (#play) ============ */
-function isPlayerMode(){return location.hash==="#play"}
+function isPlayerMode(){return /^#play/i.test(location.hash)} // работает и для #play, и для #play-XXXX (комната)
 
 function playerPage(){
   document.body.innerHTML=`<div style="max-width:420px;margin:40px auto;padding:0 16px">
@@ -425,7 +425,7 @@ function playerPage(){
     if(!team.members.includes(n))team.members.push(n);
     localStorage.setItem("tvMe",JSON.stringify({name:n,team:team.name}));
     document.body.innerHTML=`<div style="max-width:420px;margin:60px auto;padding:0 16px"><div class="panel" style="text-align:center"><h2>Привет, ${n}! 👋</h2><p class="sub" style="margin-top:8px">Команда: <b>${team.name}</b><br>Ждите, пока куратор откроет задание — кнопки появятся здесь.</p><div id="phoneArea" style="margin-top:18px"></div></div></div>`;
-    startVoting();
+    if(typeof db!=="undefined"&&db){playerSync()}else{startVoting()} // Firebase = синхронизация телефон<->мультиборд, иначе локальный фолбэк
   });
 }
 
@@ -476,7 +476,10 @@ setInterval(renderTeams,2000);
 
 /* ============ QR (без внешних библиотек: встроенный генератор) ============ */
 function makeQR(){
-  const url=location.href.split("#")[0]+"#play";
+  // Ссылка с id комнаты: #play-XXXX — отдельная "комната" на каждый кураторский час
+  let m=(location.hash.match(/^#play-?([A-Za-z0-9]+)/)||[])[1]||localStorage.getItem("tvRoom");
+  if(!m){m=Math.random().toString(36).slice(2,7);localStorage.setItem("tvRoom",m)}
+  const url=location.href.split("#")[0]+"#play-"+m;
   document.getElementById("urlLine").textContent=url;
   const box=document.getElementById("qrcanvas");
   box.innerHTML="";
@@ -514,17 +517,28 @@ try{
   online=true;
 }catch(e){console.warn("Firebase недоступен, работаем через localStorage",e)}
 
-// ---- состояние игры в базе: session {cur, q, startedAt} ; votes {taskId:{key:count}} ; teams {name:{members}} ----
-const sR=db?db.ref("session"):null;
-const vR=db?db.ref("votes"):null;
-const tR=db?db.ref("teams"):null;
+// ---- "Комната" (session id): #play или #play-XXXX. Разные кураторские часы = разные комнаты,
+// ---- данные не смешиваются даже внутри одного Firebase-проекта.
+function getRoom(){
+  let m=(location.hash.match(/^#play-?([A-Za-z0-9]+)/)||[])[1];
+  if(!m&&localStorage.getItem("tvRoom"))return localStorage.getItem("tvRoom"); // телефон уже в комнате
+  if(m){localStorage.setItem("tvRoom",m);return m}
+  return "default";
+}
+const ROOM=getRoom();
+
+// ---- состояние игры в базе (всё внутри узла комнаты rooms/<ROOM>/):
+// ---- session {cur, q, startedAt} ; votes {taskId:{key:count}} ; teams {name:{members}} ----
+const sR=db?db.ref("rooms/"+ROOM+"/session"):null;
+const vR=db?db.ref("rooms/"+ROOM+"/votes"):null;
+const tR=db?db.ref("rooms/"+ROOM+"/teams"):null;
 
 function pushSession(){if(db)sR.set({cur:currentTaskId,q:currentTaskId?(flatTasks.find(t=>t.id===currentTaskId)||{}).q:null,startedAt:Date.now()})}
 function pushVotes(){if(db)vR.set(votes)}
 function pushTeams(){if(db){const o={};teams.forEach(t=>o[t.name]={members:t.members});tR.set(o)}}
 
 // Кураторская кнопка "Начать игру"
-// Исправление: добавлены отсутствующие элементы управления для старта/стопа игры, если они нужны, 
+// Исправление: добавлены отсутствующие элементы управления для старта/стопа игры, если они нужны,
 // но в текущем коде они отсутствуют в HTML. Убираем слушатели несуществующих элементов или создаем их динамически.
 // В данном случае, так как элементов #startGame и #stopGame нет в HTML, эти строки вызывали ошибку.
 // Мы просто удаляем эти блоки кода, так как функционал переключения заданий уже есть через goNext/openTask.
@@ -538,21 +552,79 @@ openTask=function(id){_openTask(id);pushSession()};
 // Голоса
 const _addVote=addVote;
 addVote=function(id,k){_addVote(id,k);pushVotes()};
-// Сброс голосов
+// Сброс голосов (в комнате текущего кураторского часа)
 resetBtn.addEventListener("click",()=>{if(db)vR.set({})});
 
-// Подписка куратора на изменения (для синхронизации в реальном времени)
+// Исправление: раньше телефон (#play) писал только в localStorage — поэтому задания
+// не синхронизировались между телефоном ученика и мультибордом. Теперь обе стороны
+// работают через Firebase Realtime Database (отдельный проект/комната на каждый час).
 if(db){
-  sR.on("value",snap=>{
+  const rS=db.ref("rooms/"+ROOM+"/session");
+  const rV=db.ref("rooms/"+ROOM+"/votes");
+  const rT=db.ref("rooms/"+ROOM+"/teams");
+
+  // Куратор: публикуем состояние
+  pushSession=function(){rS.set({cur:currentTaskId,q:currentTaskId?(flatTasks.find(t=>t.id===currentTaskId)||{}).q:null,startedAt:Date.now()})};
+  pushVotes=function(){rV.set(votes)};
+  pushTeams=function(){const o={};teams.forEach(t=>o[t.name]={members:t.members});rT.set(o)};
+
+  // Куратор: подписка на изменения (для синхронизации в реальном времени).
+  // Защита от рекурсии: чужие изменения применяются один раз, без бесконечного цикла.
+  let applyingRemote=false;
+  rS.on("value",snap=>{
     const d=snap.val()||{};
+    if(applyingRemote)return;
     if(d.cur!==currentTaskId){
-      if(d.cur)openTask(d.cur);else closeTask();
+      applyingRemote=true;
+      try{ if(d.cur)openTask(d.cur);else closeTask(); }finally{ applyingRemote=false; }
     }
   });
-  vR.on("value",snap=>{votes=snap.val()||{};refreshAll()});
-  tR.on("value",snap=>{
+  rV.on("value",snap=>{votes=snap.val()||{};refreshAll()});
+  rT.on("value",snap=>{
     const d=snap.val()||{};teams=Object.keys(d).map(n=>({name:n,members:(d[n].members||[])}));renderTeams();
   });
+}
+
+// Телефон ученика: голосование и участники идут через Firebase, а не через localStorage
+function playerSync(){
+  if(!db){document.getElementById("phoneArea").innerHTML='<p class="hint-text">Нет подключения к Firebase — синхронизация недоступна.</p>';return}
+  const area=document.getElementById("phoneArea");
+  const me=JSON.parse(localStorage.getItem("tvMe")||"{}");
+  const myVotes={}; // taskId -> key (один голос на задание, можно менять)
+  const rS=db.ref("rooms/"+ROOM+"/session");
+  const rV=db.ref("rooms/"+ROOM+"/votes");
+  const rM=db.ref("rooms/"+ROOM+"/members/"+(me.team||"unknown")+"/"+encodeURIComponent(me.name||"guest"));
+  rM.set({name:me.name,team:me.team,joinedAt:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{});
+  let cur=null;
+  rS.on("value",snap=>{
+    const d=snap.val()||{};
+    const t=flatTasks.find(x=>x.id===d.cur);
+    if(!t){area.innerHTML='<p class="hint-text">Сейчас нет активного задания…</p>';cur=null;return}
+    if(cur!==t.id){cur=t.id;renderPhoneTask(area,t)}
+  });
+  rV.on("value",snap=>{if(cur)updatePhoneTally(area,flatTasks.find(x=>x.id===cur),snap.val()||{})});
+  function renderPhoneTask(a,t){
+    let h=`<h3 style="color:var(--accent);margin-bottom:8px">${t.section} · ${typeName(t.type)}</h3><p style="font-size:14px;margin-bottom:12px">${t.q}</p>`;
+    if(t.type==="vote")h+=t.opts.map((o,i)=>`<button class="btn ph-opt" data-k="v${i}" style="display:block;width:100%;margin:6px 0">${o}</button>`).join("");
+    else if(t.type==="debate")h+=`<button class="btn ph-opt" data-k="dL" style="display:block;width:100%;margin:6px 0">${t.left}</button><button class="btn ph-opt" data-k="dR" style="display:block;width:100%;margin:6px 0">${t.right}</button>`;
+    else if(t.type==="tf")h=t.statements.map((st,si)=>`<p style="font-size:13px;margin:10px 0 4px">${st}</p><button class="btn ph-opt small" data-k="tf${si}_1" style="margin-right:6px">✔</button><button class="btn ph-opt small" data-k="tf${si}_0">✘</button>`).join("");
+    else if(t.type==="sort")h='<p class="hint-text">Задание на порядок — обсуждайте устно, куратор отметит результат.</p>';
+    else if(t.type==="pairs")h='<p class="hint-text">Задание на пары — обсуждайте устно, куратор отметит результат.</p>';
+    h+='<div class="ph-tally" style="margin-top:10px"></div>';
+    a.innerHTML=h;
+    a.querySelectorAll(".ph-opt").forEach(b=>b.addEventListener("click",()=>{
+      const k=b.dataset.k;
+      const prev=myVotes[t.id];
+      db.ref("rooms/"+ROOM+"/votes/"+t.id+(prev?"/"+prev:"")).transaction(c=>Math.max(0,(c||0)-(prev?1:0)));
+      db.ref("rooms/"+ROOM+"/votes/"+t.id+"/"+k).transaction(c=>(c||0)+1);
+      myVotes[t.id]=k;
+      b.style.borderColor="var(--accent)";
+    }));
+  }
+  function updatePhoneTally(a,t,v){
+    const vv=v[t.id]||{};const total=Object.values(vv).reduce((x,y)=>x+y,0);
+    const el=a.querySelector(".ph-tally");if(el)el.innerHTML=`<span class="hint-text">Всего ответов: ${total}</span>`;
+  }
 }
 
 /* ============ СТАРТ ============ */
